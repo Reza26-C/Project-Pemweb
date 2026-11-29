@@ -1,0 +1,66 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Riwayat Pembayaran Pinjaman</h3>
+        {{if .User.Pengurus}}<a href="/pembayaran/form" class="btn float-right">+ Bayar Angsuran</a>{{end}}
+    </div>
+
+    <form class="search-bar" method="get" action="/pembayaran">
+        <input type="text" name="q" value="{{.Data.Filter.Q}}" class="form-control" placeholder="Cari nama / no. pinjaman / bukti">
+        <select name="jenis" class="form-control">
+            <option value="">Semua jenis</option>
+            <option value="ANGSURAN" {{if eq .Data.Filter.Jenis "ANGSURAN"}}selected{{end}}>Angsuran</option>
+            <option value="PELUNASAN_DIPERCEPAT" {{if eq .Data.Filter.Jenis "PELUNASAN_DIPERCEPAT"}}selected{{end}}>Pelunasan Dipercepat</option>
+        </select>
+        <select name="status" class="form-control">
+            <option value="">Semua status</option>
+            <option value="VALID" {{if eq .Data.Filter.Status "VALID"}}selected{{end}}>Valid</option>
+            <option value="BATAL" {{if eq .Data.Filter.Status "BATAL"}}selected{{end}}>Batal</option>
+        </select>
+        <input type="date" name="dari" value="{{.Data.Filter.Dari}}" class="form-control">
+        <input type="date" name="sampai" value="{{.Data.Filter.Sampai}}" class="form-control">
+        <button type="submit" class="btn">Filter</button>
+        <a href="/pembayaran" class="btn btn-light">Reset</a>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>No. Bukti</th>
+                <th>Pinjaman &amp; Anggota</th>
+                <th>Jenis</th>
+                <th class="num">Denda</th>
+                <th class="num">Jasa</th>
+                <th class="num">Pokok</th>
+                <th class="num">Admin</th>
+                <th class="num">Total Bayar</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Daftar}}
+            <tr {{if eq .Status "BATAL"}}class="batal"{{end}}>
+                <td>{{tanggal .Tanggal}}</td>
+                <td>{{.NoBukti}}</td>
+                <td>
+                    <a href="/pinjaman/{{.PinjamanID}}">{{.NoPinjaman}}</a><br>
+                    <small><a href="/anggota/{{.AnggotaID}}">{{.NomorAnggota}} &middot; {{.NamaAnggota}}</a></small>
+                </td>
+                <td>{{.Jenis}}</td>
+                <td class="num">{{rupiah .TotalDenda}}</td>
+                <td class="num">{{rupiah .TotalJasa}}</td>
+                <td class="num">{{rupiah .TotalPokok}}</td>
+                <td class="num">{{rupiah .TotalAdmin}}</td>
+                <td class="num"><strong>{{rupiah .Jumlah}}</strong></td>
+                <td>{{if eq .Status "VALID"}}<span class="badge badge-ok">Valid</span>{{else}}<span class="badge badge-muted">Batal</span>{{end}}</td>
+                <td><a href="/pembayaran/{{.ID}}/kuitansi">Kuitansi</a></td>
+            </tr>
+        {{else}}
+            <tr><td colspan="11">Belum ada data pembayaran.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    {{template "paginasi" .Data}}
+{{end}}

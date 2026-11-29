@@ -1,0 +1,464 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Koperasi Karyawan Sejahtera</title>
+
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            html, body {
+                height: 100%;
+            }
+            body {
+                font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                font-size: 15px;
+                line-height: 1.6;
+                color: #2d3436;
+                /* warna kolom sidebar dibuat dari background body agar tingginya selalu penuh */
+                background: #ffffff;
+            }
+            a {
+                color: #2c5282;
+                text-decoration: none;
+            }
+
+            /* ===== Header ===== */
+            header {
+                height: 64px;
+                padding: 0 24px;
+                background-color: #1f2a3a;
+                border-bottom: 3px solid #c9a227;
+                color: #ffffff;
+            }
+            header .brand {
+                float: left;
+                font-size: 20px;
+                font-weight: 600;
+                line-height: 61px;
+                letter-spacing: 0.5px;
+            }
+            header .tagline {
+                float: left;
+                margin-left: 14px;
+                padding-left: 14px;
+                border-left: 1px solid #4a5568;
+                font-size: 13px;
+                line-height: 61px;
+                color: #a0aec0;
+            }
+
+            /* ===== Sidebar ===== */
+            aside {
+                float: left;
+                width: 220px;
+                padding: 20px 0;
+            }
+            aside .menu-title {
+                padding: 0 24px 8px;
+                font-size: 11px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: #8a94a6;
+            }
+            aside ul {
+                list-style: none;
+            }
+            aside li a {
+                display: block;
+                padding: 9px 24px;
+                border-left: 3px solid transparent;
+                color: #2d3436;
+            }
+            aside li a:hover {
+                background-color: #e9ecf1;
+                border-left-color: #c9a227;
+                color: #1f2a3a;
+            }
+
+            /* ===== Konten ===== */
+            main {
+                /* flow-root: supaya clear/clearfix di dalam konten tidak ikut "clear" float sidebar */
+                display: flow-root;
+                margin-left: 0;
+                padding: 28px 32px;
+                /* 100vh - tinggi header (64+3) - tinggi footer (48) */
+                min-height: calc(100vh - 115px);
+            }
+            main h1, main h2, main h3, main h4 {
+                margin-bottom: 12px;
+                color: #1f2a3a;
+            }
+            main p {
+                margin-bottom: 12px;
+            }
+            main ul, main ol {
+                margin: 0 0 12px 22px;
+            }
+
+            /* ===== Tabel: <table class="table"> ===== */
+            .table {
+                width: 100%;
+                margin-bottom: 16px;
+                border-collapse: collapse;
+                font-size: 14px;
+            }
+            .table th,
+            .table td {
+                padding: 10px 12px;
+                border-bottom: 1px solid #e2e6ea;
+                text-align: left;
+                vertical-align: top;
+            }
+            .table th {
+                background-color: #f5f6f8;
+                border-bottom: 2px solid #d5dae1;
+                font-weight: 600;
+                color: #1f2a3a;
+            }
+            .table tbody tr:nth-child(even) {
+                background-color: #fafbfc;
+            }
+            .table tbody tr:hover {
+                background-color: #fdf8e8;
+            }
+            .table .num {
+                text-align: right;
+            }
+
+            /* ===== Tombol: <a class="btn"> / <button class="btn"> ===== */
+            .btn {
+                display: inline-block;
+                padding: 7px 16px;
+                border: 1px solid #1f2a3a;
+                border-radius: 4px;
+                background-color: #1f2a3a;
+                color: #ffffff;
+                font-family: inherit;
+                font-size: 14px;
+                line-height: 1.4;
+                cursor: pointer;
+            }
+            .btn:hover {
+                background-color: #2f3f56;
+                border-color: #2f3f56;
+            }
+            .btn-light {
+                background-color: #ffffff;
+                color: #1f2a3a;
+                border-color: #d5dae1;
+            }
+            .btn-light:hover {
+                background-color: #f5f6f8;
+                border-color: #d5dae1;
+            }
+
+            /* ===== Form: <form class="form"> ===== */
+            .form {
+                max-width: 480px;
+            }
+            .form-group {
+                margin-bottom: 16px;
+            }
+            .form-group label {
+                display: block;
+                margin-bottom: 6px;
+                font-size: 14px;
+                font-weight: 600;
+                color: #1f2a3a;
+            }
+            .form-control {
+                display: block;
+                width: 100%;
+                padding: 8px 10px;
+                border: 1px solid #d5dae1;
+                border-radius: 4px;
+                background-color: #ffffff;
+                color: #2d3436;
+                font-family: inherit;
+                font-size: 14px;
+            }
+            .form-control:focus {
+                outline: none;
+                border-color: #c9a227;
+                box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.2);
+            }
+            .form-control[readonly] {
+                background-color: #f5f6f8;
+                cursor: default;
+            }
+            .form-hint {
+                margin-top: 4px;
+                font-size: 12px;
+                color: #8a94a6;
+            }
+            .form-actions {
+                margin-top: 24px;
+                padding-top: 16px;
+                border-top: 1px solid #e2e6ea;
+            }
+            .form-actions .btn {
+                margin-right: 8px;
+            }
+
+            /* ===== Positioning ===== */
+            .float-left  { float: left; }
+            .float-right { float: right; }
+            .clearfix::after {
+                content: "";
+                display: table;
+                clear: both;
+            }
+            /* baris judul halaman + tombol aksi di atas tabel */
+            .page-head {
+                margin-bottom: 16px;
+            }
+            main .page-head h3 {
+                margin: 0;
+                line-height: 34px;
+            }
+
+            /* ===== Tambahan untuk aplikasi koperasi ===== */
+            /* warna kolom sidebar dibuat dari background body, hanya jika pengguna sudah login */
+            body.dengan-sidebar {
+                background: linear-gradient(to right, #f5f6f8 220px, #ffffff 220px);
+            }
+            .dengan-sidebar main {
+                margin-left: 220px;
+            }
+            aside .menu-gap {
+                margin-top: 16px;
+            }
+            header .user {
+                float: right;
+                font-size: 13px;
+                line-height: 61px;
+                color: #a0aec0;
+            }
+            header .user form {
+                display: inline;
+            }
+            header .user .btn {
+                margin-left: 12px;
+                padding: 3px 12px;
+                font-size: 13px;
+            }
+            .login-box {
+                max-width: 400px;
+                margin: 40px auto;
+            }
+
+            /* pesan di atas form / tabel */
+            .alert {
+                max-width: 720px;
+                margin-bottom: 16px;
+                padding: 10px 14px;
+                border-radius: 4px;
+                font-size: 14px;
+            }
+            .alert-error {
+                background-color: #fdeaea;
+                border: 1px solid #f1b5b5;
+                color: #9b2c2c;
+            }
+            .alert-info {
+                background-color: #fdf8e8;
+                border: 1px solid #ecd98a;
+                color: #6b5a14;
+            }
+            .alert-ok {
+                background-color: #e1f3e6;
+                border: 1px solid #9bd4aa;
+                color: #276749;
+            }
+
+            /* kartu ringkasan & layout 2 kolom */
+            .cards {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+                gap: 14px;
+            }
+            .card {
+                padding: 16px;
+                border: 1px solid #e2e6ea;
+                border-radius: 6px;
+                background-color: #ffffff;
+            }
+            .card-label {
+                font-size: 12px;
+                font-weight: 600;
+                color: #8a94a6;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            .card-val {
+                margin: 4px 0;
+                font-size: 22px;
+                font-weight: 700;
+                color: #1f2a3a;
+            }
+            .card-sub {
+                font-size: 12px;
+                color: #8a94a6;
+            }
+            .grid-2 {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+                align-items: start;
+            }
+
+            /* grafik batang pendapatan */
+            .chart-legend {
+                font-size: 12px;
+                color: #4a5568;
+            }
+            .legend-dot {
+                display: inline-block;
+                width: 10px;
+                height: 10px;
+                border-radius: 2px;
+                vertical-align: middle;
+                margin-right: 4px;
+            }
+            .legend-jasa { background-color: #1f2a3a; }
+            .legend-denda { background-color: #c9a227; }
+            .bar-chart {
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-around;
+                height: 170px;
+                padding: 12px 8px 0;
+                border-bottom: 1px solid #d5dae1;
+                gap: 8px;
+            }
+            .bar-group {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                height: 100%;
+            }
+            .bar-pair {
+                flex: 1;
+                width: 100%;
+                display: flex;
+                align-items: flex-end;
+                justify-content: center;
+                gap: 4px;
+            }
+            .bar {
+                width: 18px;
+                border-radius: 3px 3px 0 0;
+            }
+            .bar-jasa { background-color: #1f2a3a; }
+            .bar-denda { background-color: #c9a227; }
+            .bar-label {
+                margin-top: 6px;
+                font-size: 11px;
+                color: #4a5568;
+                text-align: center;
+            }
+            .print-box {
+                padding: 16px;
+                border: 1px solid #e2e6ea;
+                border-radius: 6px;
+                background: #ffffff;
+                margin-bottom: 16px;
+            }
+            @media (max-width: 900px) {
+                .grid-2 { grid-template-columns: 1fr; }
+                aside { float: none; width: auto; border-bottom: 1px solid #e2e6ea; }
+                body.dengan-sidebar { background: #ffffff; }
+                .dengan-sidebar main { margin-left: 0; }
+            }
+            @media print {
+                header, aside, footer, .no-print { display: none !important; }
+                body, body.dengan-sidebar { background: #ffffff !important; }
+                main, .dengan-sidebar main { margin-left: 0 !important; padding: 0 !important; }
+                .print-box { border: none; padding: 0; }
+            }
+
+            /* label status: <span class="badge badge-ok"> */
+            .badge {
+                display: inline-block;
+                padding: 1px 8px;
+                border-radius: 10px;
+                background-color: #e2e6ea;
+                font-size: 12px;
+                color: #2d3436;
+            }
+            .badge-ok {
+                background-color: #e1f3e6;
+                color: #276749;
+            }
+            .badge-warn {
+                background-color: #fdeaea;
+                color: #9b2c2c;
+            }
+            .badge-muted {
+                background-color: #f5f6f8;
+                color: #8a94a6;
+            }
+
+            /* baris pencarian / filter di atas tabel */
+            .search-bar {
+                margin-bottom: 16px;
+            }
+            .search-bar .form-control {
+                display: inline-block;
+                width: auto;
+                margin-right: 6px;
+            }
+            .pagination {
+                margin-bottom: 16px;
+                font-size: 14px;
+                line-height: 34px;
+            }
+            .pagination .btn {
+                margin-left: 6px;
+            }
+            .batal {
+                color: #8a94a6;
+                text-decoration: line-through;
+            }
+            .form-wide {
+                max-width: 720px;
+            }
+            main h4 {
+                margin-top: 24px;
+            }
+            pre.json {
+                max-width: 520px;
+                overflow: auto;
+                font-size: 12px;
+            }
+
+            /* ===== Footer ===== */
+            footer {
+                clear: both;
+                height: 48px;
+                padding: 0 24px;
+                background-color: #1f2a3a;
+                color: #a0aec0;
+                font-size: 13px;
+                line-height: 48px;
+                text-align: center;
+            }
+        </style>
+    </head>
+
+    <body class="{{if .User}}dengan-sidebar{{end}}">
+        <header>{{template "header" .}}</header>
+        {{if .User}}<aside>{{template "sidebar" .}}</aside>{{end}}
+        <main>{{template "content" .}}</main>
+        <footer>{{template "footer"}}</footer>
+    </body>
+</html>
+{{end}}

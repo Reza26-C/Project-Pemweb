@@ -1,0 +1,121 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Pengajuan Pinjaman</h3>
+        <a href="/pinjaman" class="btn btn-light float-right">&larr; Kembali</a>
+    </div>
+
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+
+    <form class="form form-wide" method="get" action="/pinjaman/form" style="margin-bottom: 16px;">
+        <div class="form-group">
+            <label for="pilih_anggota">Pilih Anggota untuk Cek Batas Pinjaman</label>
+            <div class="clearfix">
+                <select id="pilih_anggota" name="anggota_id" class="form-control" style="display:inline-block; width:75%;" onchange="this.form.submit()">
+                    <option value="">-- Pilih Anggota Aktif --</option>
+                    {{range .Data.AnggotaList}}
+                    <option value="{{.ID}}" {{if eq .ID $.Data.AnggotaID}}selected{{end}}>{{.Nomor}} - {{.Nama}}</option>
+                    {{end}}
+                </select>
+                <button type="submit" class="btn btn-light">Cek Batas</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="grid-2">
+        <div>
+            <form class="form" method="post" action="/pinjaman">
+                <input type="hidden" name="anggota_id" value="{{.Data.AnggotaID}}">
+
+                <div class="form-group">
+                    <label for="jumlah">Jumlah Pinjaman (Rp)</label>
+                    <input type="number" id="jumlah" name="jumlah" value="{{if gt .Data.Jumlah 0}}{{.Data.Jumlah}}{{end}}"
+                           min="{{.Data.Param.KelipatanPinjaman}}" step="{{.Data.Param.KelipatanPinjaman}}" class="form-control" required>
+                    <p class="form-hint">Kelipatan {{rupiah .Data.Param.KelipatanPinjaman}}.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="tenor">Tenor ({{.Data.Param.TenorMin}} - {{.Data.Param.TenorMax}} bulan)</label>
+                    <input type="number" id="tenor" name="tenor" value="{{.Data.Tenor}}"
+                           min="{{.Data.Param.TenorMin}}" max="{{.Data.Param.TenorMax}}" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="tujuan">Tujuan Pinjaman (opsional)</label>
+                    <input type="text" id="tujuan" name="tujuan" value="{{.Data.Tujuan}}" class="form-control" placeholder="Contoh: Biaya pendidikan anak">
+                </div>
+
+                <div class="form-group">
+                    <label for="tanggal_pengajuan">Tanggal Pengajuan</label>
+                    <input type="date" id="tanggal_pengajuan" name="tanggal_pengajuan" value="{{iso .Data.TanggalPengajuan}}" class="form-control" required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn">Simpan Pengajuan</button>
+                    <a href="/pinjaman" class="btn btn-light">Batal</a>
+                </div>
+                <p class="form-hint" style="margin-top:8px;">Setelah disimpan, status pinjaman adalah DIAJUKAN dengan snapshot tarif saat ini.</p>
+            </form>
+        </div>
+
+        <div>
+            {{if .Data.Info}}
+            <div class="card" style="margin-bottom:16px;">
+                <h4>Pengecekan Batas Pinjaman</h4>
+                <table class="table" style="margin-bottom:0;">
+                    <tbody>
+                        <tr><td>Anggota</td><td><strong>{{.Data.Info.Anggota.Nomor}} &mdash; {{.Data.Info.Anggota.Nama}}</strong></td></tr>
+                        <tr><td>Simpanan Pokok</td><td class="num">{{rupiah .Data.Info.SimpananPokok}} {{if not .Data.Info.PokokLengkap}}<span class="badge badge-warn">Belum lunas</span>{{end}}</td></tr>
+                        <tr><td>Simpanan Wajib</td><td class="num">{{rupiah .Data.Info.SimpananWajib}}</td></tr>
+                        <tr><td>Total Dasar (Pokok + Wajib)</td><td class="num">{{rupiah .Data.Info.TotalDasar}}</td></tr>
+                        <tr><th>Batas Pinjaman ({{.Data.Param.BatasPinjamanKali}}&times;)</th><th class="num">{{rupiah .Data.Info.BatasPinjaman}}</th></tr>
+                        <tr>
+                            <td>Pinjaman Aktif / Diajukan</td>
+                            <td>{{if .Data.Info.PinjamanAktif}}<span class="badge badge-warn">{{.Data.Info.PinjamanAktif}}</span>{{else}}<span class="badge badge-ok">Tidak ada</span>{{end}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {{end}}
+
+            <div class="card">
+                <h4>Simulasi Angsuran (Flat {{persen .Data.Param.TarifJasaPersen}} / bulan)</h4>
+                <p class="form-hint" style="margin-bottom:8px;">Isi jumlah dan tenor untuk melihat estimasi otomatis.</p>
+                <table class="table" style="margin-bottom:0;">
+                    <tbody>
+                        <tr><td>Pokok per bulan</td><td class="num" id="sim-pokok">{{if .Data.Simulasi}}{{rupiah .Data.PokokBulan}}{{else}}-{{end}}</td></tr>
+                        <tr><td>Jasa per bulan</td><td class="num" id="sim-jasa">{{if .Data.Simulasi}}{{rupiah .Data.JasaBulan}}{{else}}-{{end}}</td></tr>
+                        <tr><th>Angsuran per bulan</th><th class="num" id="sim-angsuran">{{if .Data.Simulasi}}{{rupiah .Data.AngsuranBulan}}{{else}}-{{end}}</th></tr>
+                        <tr><td>Total jasa</td><td class="num" id="sim-total-jasa">{{if .Data.Simulasi}}{{rupiah .Data.TotalJasa}}{{else}}-{{end}}</td></tr>
+                        <tr><th>Total yang dibayar</th><th class="num" id="sim-total">{{if .Data.Simulasi}}{{rupiah .Data.TotalBayar}}{{else}}-{{end}}</th></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var jmlEl = document.getElementById('jumlah');
+        var tnrEl = document.getElementById('tenor');
+        var tarif = {{.Data.Param.TarifJasaPersen}};
+        function rp(n) {
+            return 'Rp' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        function update() {
+            var jml = parseInt(jmlEl.value || '0', 10);
+            var tnr = parseInt(tnrEl.value || '0', 10);
+            if (jml <= 0 || tnr <= 0) return;
+            var pokok = Math.floor(jml / tnr);
+            var jasa = Math.round(jml * tarif / 100);
+            var totalJasa = jasa * tnr;
+            document.getElementById('sim-pokok').textContent = rp(pokok);
+            document.getElementById('sim-jasa').textContent = rp(jasa);
+            document.getElementById('sim-angsuran').textContent = rp(pokok + jasa);
+            document.getElementById('sim-total-jasa').textContent = rp(totalJasa);
+            document.getElementById('sim-total').textContent = rp(jml + totalJasa);
+        }
+        jmlEl.addEventListener('input', update);
+        tnrEl.addEventListener('input', update);
+    })();
+    </script>
+{{end}}

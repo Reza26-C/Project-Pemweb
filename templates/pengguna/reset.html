@@ -1,0 +1,27 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">{{.Data.Judul}}</h3>
+        <a href="/pengguna" class="btn btn-light float-right">&larr; Kembali</a>
+    </div>
+
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+
+    <form class="form" method="post" action="{{.Data.Action}}"
+          onsubmit="return confirm('Reset kata sandi? Semua sesi pengguna ini akan berakhir.')">
+        <div class="form-group">
+            <label for="username">Pengguna</label>
+            <input type="text" value="{{.Data.Pengguna.Username}} ({{.Data.Pengguna.Nama}})" id="username" class="form-control" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Kata Sandi Baru</label>
+            <input type="password" id="password" name="password" class="form-control" minlength="8" required>
+            <p class="form-hint">Minimal 8 karakter.</p>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Reset Kata Sandi</button>
+            <a href="/pengguna" class="btn btn-light">Batal</a>
+        </div>
+    </form>
+{{end}}

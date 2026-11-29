@@ -1,0 +1,152 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Pembayaran Angsuran</h3>
+        <a href="/pembayaran" class="btn btn-light float-right">&larr; Kembali</a>
+    </div>
+
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+
+    <form class="form form-wide" method="get" action="/pembayaran/form" style="margin-bottom: 16px;">
+        <div class="form-group">
+            <label for="pilih_pinjaman">Pinjaman Aktif</label>
+            <div class="clearfix">
+                <select id="pilih_pinjaman" name="pinjaman_id" class="form-control" style="display:inline-block; width:75%;" onchange="this.form.submit()">
+                    <option value="">-- Pilih Pinjaman Aktif --</option>
+                    {{range .Data.PinjamanList}}
+                    <option value="{{.ID}}" {{if eq .ID $.Data.PinjamanID}}selected{{end}}>{{.NoPinjaman}} - {{.NomorAnggota}} {{.NamaAnggota}}</option>
+                    {{end}}
+                </select>
+                <button type="submit" class="btn btn-light">Muat Tagihan</button>
+            </div>
+        </div>
+    </form>
+
+    {{if .Data.Pinjaman}}
+    <div class="grid-2" style="margin-bottom:16px;">
+        <div>
+            <h4>Tagihan per Tanggal Bayar ({{tanggal .Data.TanggalBayar}})</h4>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Ke</th>
+                        <th>Jt Tempo</th>
+                        <th>Hari</th>
+                        <th class="num">Denda</th>
+                        <th class="num">Sisa Jasa</th>
+                        <th class="num">Sisa Pokok</th>
+                        <th class="num">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {{range .Data.Ringkasan.Detail}}
+                    {{if not .Baris.SudahLunas}}
+                    <tr>
+                        <td>{{.Baris.AngsuranKe}}</td>
+                        <td>{{tanggal .Baris.TanggalJatuhTempo}}</td>
+                        <td>{{if gt .HariTerlambat 0}}{{.HariTerlambat}} hr{{else}}-{{end}}</td>
+                        <td class="num">{{rupiah .DendaTerutang}}</td>
+                        <td class="num">{{rupiah .SisaJasa}}</td>
+                        <td class="num">{{rupiah .SisaPokok}}</td>
+                        <td class="num">
+                            {{rupiah .SisaTotal}}
+                            {{if not .SudahJatuhTempo}}<br><small style="color:#8a94a6;">(belum jt tempo)</small>{{end}}
+                        </td>
+                    </tr>
+                    {{end}}
+                {{end}}
+                </tbody>
+            </table>
+            <p>
+                <strong>Total harus dibayar (sudah jatuh tempo): {{rupiah .Data.TagihanJT}}</strong><br>
+                Total seluruh sisa kewajiban (maks. pembayaran): {{rupiah .Data.Ringkasan.TotalKewajiban}}
+            </p>
+        </div>
+
+        <div class="card">
+            <h4>Ringkasan Pinjaman</h4>
+            <table class="table" style="margin-bottom:0;">
+                <tbody>
+                    <tr><td>No. Pinjaman</td><td><strong>{{.Data.Pinjaman.NoPinjaman}}</strong></td></tr>
+                    <tr><td>Anggota</td><td>{{.Data.Pinjaman.NomorAnggota}} &mdash; {{.Data.Pinjaman.NamaAnggota}}</td></tr>
+                    <tr><td>Pinjaman</td><td class="num">{{rupiah .Data.Pinjaman.JumlahPinjaman}} ({{.Data.Pinjaman.TenorBulan}} bln)</td></tr>
+                    <tr><td>Sisa Pokok</td><td class="num">{{rupiah .Data.Ringkasan.SisaPokok}}</td></tr>
+                    <tr><td>Angsuran Lunas</td><td class="num">{{.Data.Ringkasan.AngsuranLunas}} dari {{.Data.Pinjaman.TenorBulan}}</td></tr>
+                    <tr><td>Menunggak</td><td class="num">{{.Data.Ringkasan.JumlahMenunggak}} angsuran</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:10px;"><a href="/pinjaman/{{.Data.Pinjaman.ID}}/pelunasan">Ingin melunasi sekaligus? Pelunasan Dipercepat &rarr;</a></p>
+        </div>
+    </div>
+
+    <form class="form form-wide" method="post" action="/pembayaran">
+        <input type="hidden" name="pinjaman_id" value="{{.Data.PinjamanID}}">
+        <input type="hidden" name="idempotency_key" value="{{.Data.IdempotencyKey}}">
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="tanggal_bayar">Tanggal Bayar</label>
+                <input type="date" id="tanggal_bayar" name="tanggal_bayar" value="{{iso .Data.TanggalBayar}}" class="form-control" required>
+                <p class="form-hint">Default hari ini; tanggal mundur diizinkan, tanggal depan ditolak.</p>
+            </div>
+            <div class="form-group">
+                <label for="jumlah">Jumlah Dibayar (Rp)</label>
+                <input type="number" id="jumlah" name="jumlah" value="{{if gt .Data.Jumlah 0}}{{.Data.Jumlah}}{{end}}" min="1" class="form-control" required>
+                <p class="form-hint">Pembayaran sebagian (&gt; 0) diizinkan. Maks. {{rupiah .Data.Ringkasan.TotalKewajiban}}.</p>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="metode">Metode Pembayaran</label>
+                <select id="metode" name="metode" class="form-control">
+                    <option value="Tunai" {{if eq .Data.Metode "Tunai"}}selected{{end}}>Tunai</option>
+                    <option value="Transfer" {{if eq .Data.Metode "Transfer"}}selected{{end}}>Transfer</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="keterangan">Keterangan (opsional)</label>
+                <input type="text" id="keterangan" name="keterangan" value="{{.Data.Keterangan}}" class="form-control" placeholder="Catatan pembayaran">
+            </div>
+        </div>
+
+        {{if .Data.Pratinjau}}
+        <h4>Pratinjau Alokasi (urutan: angsuran terlama &rarr; denda &rarr; jasa &rarr; pokok)</h4>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Angsuran Ke</th>
+                    <th class="num">Denda</th>
+                    <th class="num">Jasa</th>
+                    <th class="num">Pokok</th>
+                    <th class="num">Jumlah</th>
+                </tr>
+            </thead>
+            <tbody>
+            {{range .Data.PratinjauBaris}}
+                <tr>
+                    <td>{{.AngsuranKe}}</td>
+                    <td class="num">{{rupiah .Denda}}</td>
+                    <td class="num">{{rupiah .Jasa}}</td>
+                    <td class="num">{{rupiah .Pokok}}</td>
+                    <td class="num">{{rupiah .Jumlah}}</td>
+                </tr>
+            {{end}}
+                <tr>
+                    <th>Total</th>
+                    <th class="num">{{rupiah .Data.Pratinjau.TotalDenda}}</th>
+                    <th class="num">{{rupiah .Data.Pratinjau.TotalJasa}}</th>
+                    <th class="num">{{rupiah .Data.Pratinjau.TotalPokok}}</th>
+                    <th class="num">{{rupiah .Data.Jumlah}}</th>
+                </tr>
+            </tbody>
+        </table>
+        {{end}}
+
+        <div class="form-actions">
+            <button type="submit" formaction="/pembayaran/form" formmethod="get" class="btn btn-light">Perbarui Pratinjau Alokasi</button>
+            <button type="submit" class="btn">Simpan Pembayaran</button>
+            <a href="/pinjaman/{{.Data.PinjamanID}}" class="btn btn-light">Batal</a>
+        </div>
+    </form>
+    {{end}}
+{{end}}

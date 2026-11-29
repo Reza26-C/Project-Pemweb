@@ -1,0 +1,65 @@
+{{define "content"}}
+    <div class="page-head clearfix no-print">
+        <h3 class="float-left">Rekap Saldo Simpanan Anggota</h3>
+        <span class="float-right">
+            <a href="/laporan/simpanan?status={{.Data.Status}}&amp;departemen={{.Data.Departemen}}&amp;ekspor=csv" class="btn btn-light">Ekspor CSV</a>
+            <button type="button" class="btn" onclick="window.print()">Cetak PDF</button>
+        </span>
+    </div>
+
+    <form class="search-bar no-print" method="get" action="/laporan/simpanan">
+        <select name="status" class="form-control">
+            <option value="">Semua status</option>
+            <option value="AKTIF" {{if eq .Data.Status "AKTIF"}}selected{{end}}>Aktif</option>
+            <option value="KELUAR" {{if eq .Data.Status "KELUAR"}}selected{{end}}>Keluar</option>
+        </select>
+        <select name="departemen" class="form-control">
+            <option value="">Semua departemen</option>
+            {{range .Data.DaftarDept}}
+            <option value="{{.}}" {{if eq . $.Data.Departemen}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+        <button type="submit" class="btn">Filter</button>
+        <a href="/laporan/simpanan" class="btn btn-light">Reset</a>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>No. Anggota</th>
+                <th>Nama</th>
+                <th>Departemen</th>
+                <th>Status</th>
+                <th class="num">Simpanan Pokok</th>
+                <th class="num">Simpanan Wajib</th>
+                <th class="num">Simpanan Sukarela</th>
+                <th class="num">Total Simpanan</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Daftar}}
+            <tr>
+                <td>{{.NomorAnggota}}</td>
+                <td><a href="/anggota/{{.AnggotaID}}">{{.Nama}}</a></td>
+                <td>{{.Departemen}}</td>
+                <td>{{.Status}}</td>
+                <td class="num">{{rupiah .Pokok}}</td>
+                <td class="num">{{rupiah .Wajib}}</td>
+                <td class="num">{{rupiah .Sukarela}}</td>
+                <td class="num"><strong>{{rupiah .Total}}</strong></td>
+            </tr>
+        {{else}}
+            <tr><td colspan="8">Belum ada data anggota.</td></tr>
+        {{end}}
+            {{if .Data.Daftar}}
+            <tr>
+                <th colspan="4">Total Seluruh Anggota ({{len .Data.Daftar}})</th>
+                <th class="num">{{rupiah .Data.TotalPokok}}</th>
+                <th class="num">{{rupiah .Data.TotalWajib}}</th>
+                <th class="num">{{rupiah .Data.TotalSukarela}}</th>
+                <th class="num">{{rupiah .Data.TotalSemua}}</th>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+{{end}}

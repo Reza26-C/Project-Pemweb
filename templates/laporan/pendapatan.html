@@ -1,0 +1,106 @@
+{{define "content"}}
+    <div class="page-head clearfix no-print">
+        <h3 class="float-left">Laporan Pendapatan Jasa dan Denda</h3>
+        <span class="float-right">
+            <a href="/laporan/pendapatan?dari={{.Data.Dari}}&amp;sampai={{.Data.Sampai}}&amp;ekspor=csv" class="btn btn-light">Ekspor CSV</a>
+            <button type="button" class="btn" onclick="window.print()">Cetak PDF</button>
+        </span>
+    </div>
+
+    <form class="search-bar no-print" method="get" action="/laporan/pendapatan">
+        <label for="dari">Dari bulan:</label>
+        <input type="month" id="dari" name="dari" value="{{.Data.Dari}}" class="form-control">
+        <label for="sampai">Sampai bulan:</label>
+        <input type="month" id="sampai" name="sampai" value="{{.Data.Sampai}}" class="form-control">
+        <button type="submit" class="btn">Tampilkan</button>
+    </form>
+
+    <div class="card" style="margin-bottom:16px;">
+        <div class="clearfix" style="margin-bottom:8px;">
+            <strong class="float-left">Grafik Pendapatan Jasa dan Denda ({{bulanIndo .Data.Dari}} &ndash; {{bulanIndo .Data.Sampai}})</strong>
+            <span class="float-right chart-legend">
+                <span class="legend-dot legend-jasa"></span> Jasa
+                <span class="legend-dot legend-denda" style="margin-left:10px;"></span> Denda
+            </span>
+        </div>
+        <div class="bar-chart">
+        {{range .Data.Bulanan}}
+            <div class="bar-group">
+                <div class="bar-pair">
+                    <div class="bar bar-jasa" style="height:{{.TinggiJasaPct}}%;" title="Jasa: {{rupiah .PendapatanJasa}}"></div>
+                    <div class="bar bar-denda" style="height:{{.TinggiDendaPct}}%;" title="Denda: {{rupiah .PendapatanDenda}}"></div>
+                </div>
+                <div class="bar-label">{{bulanIndo .Bulan}}</div>
+            </div>
+        {{end}}
+        </div>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Bulan</th>
+                <th class="num">Pendapatan Jasa</th>
+                <th class="num">Pendapatan Denda</th>
+                <th class="num">Total (Jasa + Denda)</th>
+                <th class="num">Biaya Adm. Pelunasan*</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Bulanan}}
+            <tr>
+                <td>{{bulanIndo .Bulan}}</td>
+                <td class="num">{{rupiah .PendapatanJasa}}</td>
+                <td class="num">{{rupiah .PendapatanDenda}}</td>
+                <td class="num"><strong>{{rupiah .Total}}</strong></td>
+                <td class="num">{{rupiah .BiayaAdmin}}</td>
+            </tr>
+        {{end}}
+            <tr>
+                <th>Total</th>
+                <th class="num">{{rupiah .Data.TotalJasa}}</th>
+                <th class="num">{{rupiah .Data.TotalDenda}}</th>
+                <th class="num">{{rupiah .Data.TotalGabungan}}</th>
+                <th class="num">{{rupiah .Data.TotalBiayaAdmin}}</th>
+            </tr>
+        </tbody>
+    </table>
+    <p class="form-hint">Dasar pencatatan: pembayaran VALID yang tanggal bayarnya jatuh pada bulan tersebut (cash basis, BR-36). *Biaya administrasi pelunasan dipercepat dilaporkan terpisah dari pendapatan jasa.</p>
+
+    <h4>Rincian Transaksi per Bulan</h4>
+    {{range .Data.Rincian}}
+    <p style="margin-top:16px;"><strong>{{bulanIndo .Bulan}}</strong></p>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Tanggal Bayar</th>
+                <th>No. Bukti</th>
+                <th>No. Pinjaman</th>
+                <th>Anggota</th>
+                <th>Jenis</th>
+                <th class="num">Jasa</th>
+                <th class="num">Denda</th>
+                <th class="num">Biaya Admin</th>
+                <th class="num">Total Bayar</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Transaksi}}
+            <tr>
+                <td>{{tanggal .Tanggal}}</td>
+                <td>{{.NoBukti}}</td>
+                <td>{{.NoPinjaman}}</td>
+                <td>{{.Nama}}</td>
+                <td>{{.Jenis}}</td>
+                <td class="num">{{rupiah .Jasa}}</td>
+                <td class="num">{{rupiah .Denda}}</td>
+                <td class="num">{{rupiah .BiayaAdmin}}</td>
+                <td class="num">{{rupiah .TotalBayar}}</td>
+            </tr>
+        {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <p class="form-hint">Belum ada transaksi pembayaran VALID pada rentang bulan ini.</p>
+    {{end}}
+{{end}}

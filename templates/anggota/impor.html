@@ -1,0 +1,73 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Impor Anggota dari Spreadsheet</h3>
+        <a href="/anggota" class="btn btn-light float-right">&larr; Kembali</a>
+    </div>
+
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+
+    <form class="form" method="post" action="/anggota/impor/pratinjau" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="berkas">Berkas CSV</label>
+            <input type="file" id="berkas" name="berkas" class="form-control" accept=".csv,text/csv" required>
+            <p class="form-hint">
+                Simpan spreadsheet sebagai CSV. Baris pertama berisi judul kolom:
+                <strong>nama, nik, departemen, tanggal_daftar</strong> (wajib), lalu
+                <strong>kontak, simpanan_pokok, saldo_wajib, saldo_sukarela</strong> (opsional).
+                Tanggal: YYYY-MM-DD atau DD/MM/YYYY. simpanan_pokok: 0 atau 500000.
+            </p>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn">Periksa Berkas</button>
+        </div>
+    </form>
+
+    {{if .Data.Baris}}
+    <h4>Hasil Pemeriksaan</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Baris</th>
+                <th>Nama</th>
+                <th>NIK</th>
+                <th>Departemen</th>
+                <th>Tgl Daftar</th>
+                <th class="num">Simpanan Pokok</th>
+                <th class="num">Saldo Wajib</th>
+                <th class="num">Saldo Sukarela</th>
+                <th>Hasil</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Baris}}
+            <tr>
+                <td>{{.No}}</td>
+                <td>{{.Anggota.Nama}}</td>
+                <td>{{.Anggota.NIK}}</td>
+                <td>{{.Anggota.Departemen}}</td>
+                <td>{{if not .Anggota.TanggalDaftar.IsZero}}{{tanggal .Anggota.TanggalDaftar}}{{end}}</td>
+                <td class="num">{{if .Pokok}}{{rupiah 500000}}{{else}}-{{end}}</td>
+                <td class="num">{{rupiah .Wajib}}</td>
+                <td class="num">{{rupiah .Sukarela}}</td>
+                <td>
+                    {{if .Galat}}
+                        {{range .Galat}}<span class="badge badge-warn">{{.}}</span> {{end}}
+                    {{else}}
+                        <span class="badge badge-ok">Siap diimpor</span>
+                    {{end}}
+                </td>
+            </tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    {{if .Data.AdaGalat}}
+    <p class="alert alert-error">Ada baris yang bermasalah. Perbaiki berkas, lalu periksa ulang. Tidak ada data yang disimpan.</p>
+    {{else}}
+    <form method="post" action="/anggota/impor/simpan" onsubmit="return confirm('Impor semua baris ini?')">
+        <textarea name="berkas" hidden>{{.Data.Berkas}}</textarea>
+        <button type="submit" class="btn">Impor {{len .Data.Baris}} Anggota</button>
+    </form>
+    {{end}}
+    {{end}}
+{{end}}

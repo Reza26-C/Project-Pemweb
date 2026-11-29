@@ -1,0 +1,60 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">{{.Data.Judul}}</h3>
+        <a href="/anggota" class="btn btn-light float-right">&larr; Kembali</a>
+    </div>
+
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+
+    <form class="form" method="post" action="{{.Data.Action}}">
+        {{if not .Data.Baru}}
+        <div class="form-group">
+            <label for="nomor">Nomor Anggota</label>
+            <input type="text" value="{{.Data.Anggota.Nomor}}" id="nomor" class="form-control" readonly>
+        </div>
+        {{end}}
+
+        <div class="form-group">
+            <label for="nama">Nama Lengkap</label>
+            <input type="text" value="{{.Data.Anggota.Nama}}" id="nama" name="nama" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="nik">NIK Karyawan</label>
+            <input type="text" value="{{.Data.Anggota.NIK}}" id="nik" name="nik" class="form-control" maxlength="30" required>
+            <p class="form-hint">Harus unik, tidak boleh sama dengan anggota lain.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="departemen">Departemen</label>
+            <input type="text" value="{{.Data.Anggota.Departemen}}" id="departemen" name="departemen" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="kontak">Kontak</label>
+            <input type="text" value="{{.Data.Anggota.Kontak}}" id="kontak" name="kontak" class="form-control" placeholder="Nomor HP atau email">
+        </div>
+
+        <div class="form-group">
+            <label for="tanggal_daftar">Tanggal Daftar</label>
+            {{if .Data.Baru}}
+            <input type="date" value="{{iso .Data.Anggota.TanggalDaftar}}" id="tanggal_daftar" name="tanggal_daftar" class="form-control" required>
+            {{else}}
+            <input type="text" value="{{tanggal .Data.Anggota.TanggalDaftar}}" id="tanggal_daftar" class="form-control" readonly>
+            <p class="form-hint">Nomor anggota dan tanggal daftar tidak dapat diubah.</p>
+            {{end}}
+        </div>
+
+        {{if .Data.Baru}}
+        <div class="form-group">
+            <label><input type="checkbox" name="pokok" value="1" {{if .Data.Pokok}}checked{{end}}> Catat simpanan pokok {{rupiah 500000}} sekarang</label>
+            <p class="form-hint">Bila tidak dicentang, anggota ditandai "Belum lengkap" sampai simpanan pokok dicatat.</p>
+        </div>
+        {{end}}
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Simpan</button>
+            <a href="/anggota" class="btn btn-light">Batal</a>
+        </div>
+    </form>
+{{end}}

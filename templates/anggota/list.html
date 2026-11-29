@@ -1,0 +1,74 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Daftar Anggota</h3>
+        {{if .User.Pengurus}}<a href="/anggota/form" class="btn float-right">+ Tambah Anggota</a>{{end}}
+    </div>
+
+    <form class="search-bar" method="get" action="/anggota">
+        <input type="text" name="q" value="{{.Data.Filter.Q}}" class="form-control" placeholder="Cari nama / nomor / NIK">
+        <select name="status" class="form-control">
+            <option value="">Semua status</option>
+            <option value="AKTIF" {{if eq .Data.Filter.Status "AKTIF"}}selected{{end}}>Aktif</option>
+            <option value="KELUAR" {{if eq .Data.Filter.Status "KELUAR"}}selected{{end}}>Keluar</option>
+        </select>
+        <select name="departemen" class="form-control">
+            <option value="">Semua departemen</option>
+            {{range .Data.Departemen}}
+            <option value="{{.}}" {{if eq . $.Data.Filter.Departemen}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+        <select name="urut" class="form-control">
+            <option value="nomor" {{if eq .Data.Filter.Urut "nomor"}}selected{{end}}>Urut: Nomor</option>
+            <option value="nama" {{if eq .Data.Filter.Urut "nama"}}selected{{end}}>Urut: Nama</option>
+            <option value="departemen" {{if eq .Data.Filter.Urut "departemen"}}selected{{end}}>Urut: Departemen</option>
+            <option value="tanggal" {{if eq .Data.Filter.Urut "tanggal"}}selected{{end}}>Urut: Tanggal daftar</option>
+            <option value="total" {{if eq .Data.Filter.Urut "total"}}selected{{end}}>Urut: Total simpanan</option>
+        </select>
+        <select name="arah" class="form-control">
+            <option value="asc" {{if ne .Data.Filter.Arah "desc"}}selected{{end}}>Naik</option>
+            <option value="desc" {{if eq .Data.Filter.Arah "desc"}}selected{{end}}>Turun</option>
+        </select>
+        <button type="submit" class="btn">Cari</button>
+        <a href="/anggota" class="btn btn-light">Reset</a>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nomor</th>
+                <th>Nama</th>
+                <th>NIK</th>
+                <th>Departemen</th>
+                <th>Status</th>
+                <th class="num">Total Simpanan</th>
+                <th>Pinjaman</th>
+                <th>Tgl Daftar</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Daftar}}
+            <tr>
+                <td>{{.Nomor}}</td>
+                <td>
+                    <a href="/anggota/{{.ID}}">{{.Nama}}</a>
+                    {{if not .PokokLengkap}}<span class="badge badge-warn">Belum lengkap</span>{{end}}
+                </td>
+                <td>{{.NIK}}</td>
+                <td>{{.Departemen}}</td>
+                <td>{{if eq .Status "AKTIF"}}<span class="badge badge-ok">Aktif</span>{{else}}<span class="badge badge-muted">Keluar</span>{{end}}</td>
+                <td class="num">{{rupiah .TotalSimpanan}}</td>
+                <td>
+                    {{if eq .StatusPinjaman "menunggak"}}<span class="badge badge-warn">Menunggak</span>
+                    {{else if eq .StatusPinjaman "lancar"}}<span class="badge badge-ok">Lancar</span>
+                    {{else}}<span class="badge badge-muted">Tidak ada</span>{{end}}
+                </td>
+                <td>{{tanggal .TanggalDaftar}}</td>
+            </tr>
+        {{else}}
+            <tr><td colspan="8">Tidak ada anggota yang cocok.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    {{template "paginasi" .Data}}
+{{end}}

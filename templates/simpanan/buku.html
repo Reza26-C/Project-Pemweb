@@ -1,0 +1,75 @@
+{{define "content"}}
+    <div class="page-head clearfix no-print">
+        <h3 class="float-left">Buku Simpanan &mdash; {{.Data.Anggota.Nama}}</h3>
+        <span class="float-right">
+            <button type="button" class="btn" onclick="window.print()">Cetak Buku</button>
+            <a href="/anggota/{{.Data.Anggota.ID}}" class="btn btn-light">&larr; Detail Anggota</a>
+        </span>
+    </div>
+
+    <p>
+        <strong>{{.Data.Anggota.Nomor}} &mdash; {{.Data.Anggota.Nama}}</strong> &middot;
+        NIK: {{.Data.Anggota.NIK}} &middot;
+        Departemen: {{.Data.Anggota.Departemen}} &middot;
+        Anggota sejak {{tanggal .Data.Anggota.TanggalDaftar}}
+    </p>
+
+    <div class="cards" style="margin-bottom:16px;">
+        <div class="card"><div class="card-label">Simpanan Pokok</div><div class="card-val">{{rupiah .Data.Pokok}}</div></div>
+        <div class="card"><div class="card-label">Simpanan Wajib</div><div class="card-val">{{rupiah .Data.Wajib}}</div></div>
+        <div class="card"><div class="card-label">Simpanan Sukarela</div><div class="card-val">{{rupiah .Data.Sukarela}}</div></div>
+        <div class="card"><div class="card-label">Total Simpanan</div><div class="card-val">{{rupiah .Data.Total}}</div></div>
+    </div>
+
+    <form class="search-bar no-print" method="get" action="/anggota/{{.Data.Anggota.ID}}/buku">
+        <select name="jenis" class="form-control">
+            <option value="">Semua jenis</option>
+            <option value="POKOK" {{if eq .Data.Jenis "POKOK"}}selected{{end}}>Pokok</option>
+            <option value="WAJIB" {{if eq .Data.Jenis "WAJIB"}}selected{{end}}>Wajib</option>
+            <option value="SUKARELA" {{if eq .Data.Jenis "SUKARELA"}}selected{{end}}>Sukarela</option>
+        </select>
+        <input type="date" name="dari" value="{{.Data.Dari}}" class="form-control">
+        <input type="date" name="sampai" value="{{.Data.Sampai}}" class="form-control">
+        <button type="submit" class="btn">Filter</button>
+        <a href="/anggota/{{.Data.Anggota.ID}}/buku" class="btn btn-light">Reset</a>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>No. Bukti</th>
+                <th>Jenis</th>
+                <th>Keterangan</th>
+                <th class="num">Setor</th>
+                <th class="num">Tarik</th>
+                <th class="num">Saldo Berjalan</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Mutasi}}
+            <tr {{if eq .Status "BATAL"}}class="batal"{{end}}>
+                <td>{{tanggal .Tanggal}}</td>
+                <td><a href="/simpanan/{{.ID}}/kuitansi">{{.NomorBukti}}</a></td>
+                <td>{{.Jenis}}{{if .Periode}} ({{bulanIndo .Periode}}){{end}}</td>
+                <td>{{.Keterangan}}{{if eq .Status "BATAL"}} [BATAL{{if .AlasanBatal}}: {{.AlasanBatal}}{{end}}]{{end}}</td>
+                <td class="num">{{if eq .Arah "SETOR"}}{{rupiah .Jumlah}}{{end}}</td>
+                <td class="num">{{if eq .Arah "TARIK"}}{{rupiah .Jumlah}}{{end}}</td>
+                <td class="num">{{rupiah .Saldo}}</td>
+            </tr>
+        {{else}}
+            <tr><td colspan="7">Tidak ada mutasi pada rentang ini.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    <h4>Informasi Periode Simpanan Wajib Belum Dibayar (FR-C08)</h4>
+    {{if .Data.WajibTunggak}}
+    <p class="alert alert-info">
+        Belum dibayar sejak tanggal daftar ({{len .Data.WajibTunggak}} bulan, tanpa denda):
+        {{range $i, $p := .Data.WajibTunggak}}{{if $i}}, {{end}}<strong>{{bulanIndo $p}}</strong>{{end}}
+    </p>
+    {{else}}
+    <p class="alert alert-ok">Seluruh simpanan wajib sampai bulan ini sudah terbayar.</p>
+    {{end}}
+{{end}}

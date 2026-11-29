@@ -1,0 +1,62 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Setor Simpanan Wajib Multi-Periode</h3>
+        <a href="/simpanan" class="btn btn-light float-right">&larr; Kembali</a>
+    </div>
+
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+
+    <form class="form form-wide" method="get" action="/simpanan/wajib-multi" style="margin-bottom: 16px;">
+        <div class="form-group">
+            <label for="anggota_id">Pilih Anggota</label>
+            <select id="anggota_id" name="anggota_id" class="form-control" onchange="this.form.submit()">
+                <option value="">-- Pilih Anggota Aktif --</option>
+                {{range .Data.AnggotaList}}
+                <option value="{{.ID}}" {{if eq .ID $.Data.AnggotaID}}selected{{end}}>{{.Nomor}} - {{.Nama}}</option>
+                {{end}}
+            </select>
+        </div>
+    </form>
+
+    {{if .Data.Info}}
+    <form class="form form-wide" method="post" action="/simpanan/wajib-multi">
+        <input type="hidden" name="anggota_id" value="{{.Data.AnggotaID}}">
+
+        <p class="alert alert-info">
+            Anggota: <strong>{{.Data.Info.Anggota.Nomor}} - {{.Data.Info.Anggota.Nama}}</strong> &middot;
+            Nominal per periode: <strong>{{rupiah .Data.Param.SimpananWajib}}</strong>.<br>
+            Sistem akan membuat satu transaksi terpisah untuk setiap periode yang dipilih.
+        </p>
+
+        <div class="form-group">
+            <label>Pilih Periode Belum Dibayar</label>
+            {{if .Data.Info.PeriodePilihan}}
+            <div style="display:flex; flex-wrap:wrap; gap:10px; padding:10px; border:1px solid #d5dae1; border-radius:4px;">
+                {{range .Data.Info.PeriodePilihan}}
+                <label style="font-weight:normal; min-width:110px;">
+                    <input type="checkbox" name="periode" value="{{.}}" {{if index $.Data.PeriodeTerpilih .}}checked{{end}}> {{bulanIndo .}}
+                </label>
+                {{end}}
+            </div>
+            {{else}}
+            <p class="form-hint">Semua periode s.d. 3 bulan ke depan sudah dibayar.</p>
+            {{end}}
+        </div>
+
+        <div class="form-group">
+            <label for="tanggal">Tanggal Transaksi</label>
+            <input type="date" id="tanggal" name="tanggal" value="{{iso .Data.Tanggal}}" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="keterangan">Keterangan (opsional)</label>
+            <input type="text" id="keterangan" name="keterangan" value="{{.Data.Keterangan}}" class="form-control" placeholder="Setoran wajib rapel">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Simpan Semua Periode Terpilih</button>
+            <a href="/anggota/{{.Data.AnggotaID}}" class="btn btn-light">Batal</a>
+        </div>
+    </form>
+    {{end}}
+{{end}}

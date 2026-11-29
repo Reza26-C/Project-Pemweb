@@ -1,0 +1,41 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Parameter Bisnis</h3>
+    </div>
+
+    <p class="alert alert-info">
+        Perubahan parameter tarif jasa, denda per hari, dan biaya administrasi hanya berlaku untuk pinjaman yang diajukan sesudahnya (BR-12).
+    </p>
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+    {{if .Data.Sukses}}<p class="alert alert-ok">{{.Data.Sukses}}</p>{{end}}
+
+    <form method="post" action="/parameter" onsubmit="return confirm('Simpan perubahan parameter bisnis?')">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Parameter</th>
+                    <th>Nilai</th>
+                    <th>Satuan</th>
+                    <th>Diperbarui</th>
+                </tr>
+            </thead>
+            <tbody>
+            {{range .Data.Daftar}}
+                <tr>
+                    <td><code>{{.Kode}}</code></td>
+                    <td>{{.Nama}}</td>
+                    <td>
+                        <input type="number" step="0.01" min="0.01" name="nilai_{{.Kode}}" value="{{.Nilai}}" class="form-control" style="max-width: 160px;" required>
+                    </td>
+                    <td>{{.Satuan}}</td>
+                    <td>{{waktu .UpdatedAt}}</td>
+                </tr>
+            {{end}}
+            </tbody>
+        </table>
+        <div class="form-actions">
+            <button type="submit" class="btn">Simpan Parameter</button>
+        </div>
+    </form>
+{{end}}

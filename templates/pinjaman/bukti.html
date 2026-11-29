@@ -1,0 +1,50 @@
+{{define "content"}}
+    <div class="page-head clearfix no-print">
+        <h3 class="float-left">Bukti Pencairan Pinjaman</h3>
+        <span class="float-right">
+            <button type="button" class="btn" onclick="window.print()">Cetak Bukti</button>
+            <a href="/pinjaman/{{.Data.Pinjaman.ID}}" class="btn btn-light">Detail Pinjaman</a>
+        </span>
+    </div>
+
+    <div class="print-box">
+        <h3 style="margin-bottom:4px;">KOPERASI KARYAWAN SEJAHTERA</h3>
+        <p style="color:#8a94a6; margin-bottom:16px;">Bukti Pencairan &amp; Ringkasan Jadwal Angsuran</p>
+
+        <table class="table form-wide">
+            <tbody>
+                <tr><th style="width:210px;">No. Pinjaman</th><td><strong>{{.Data.Pinjaman.NoPinjaman}}</strong></td></tr>
+                <tr><th>Anggota</th><td>{{.Data.Pinjaman.NomorAnggota}} &mdash; {{.Data.Pinjaman.NamaAnggota}} ({{.Data.Pinjaman.Departemen}})</td></tr>
+                <tr><th>Tanggal Pencairan</th><td>{{tanggal .Data.Pinjaman.TanggalPencairan}}</td></tr>
+                <tr><th>Metode &amp; Referensi</th><td>{{.Data.Pinjaman.MetodePencairan}}{{if .Data.Pinjaman.ReferensiPencairan}} ({{.Data.Pinjaman.ReferensiPencairan}}){{end}}</td></tr>
+                <tr><th>Jumlah Pinjaman</th><td><strong>{{rupiah .Data.Pinjaman.JumlahPinjaman}}</strong></td></tr>
+                <tr><th>Tenor &amp; Jasa</th><td>{{.Data.Pinjaman.TenorBulan}} bulan &middot; Flat {{persen .Data.Pinjaman.TarifJasaPersen}}/bulan</td></tr>
+                <tr><th>Denda Keterlambatan</th><td>{{rupiah .Data.Pinjaman.DendaPerHari}} / hari per angsuran terlambat</td></tr>
+            </tbody>
+        </table>
+
+        <h4>Ringkasan Jadwal Angsuran</h4>
+        <table class="table form-wide">
+            <thead>
+                <tr>
+                    <th>Ke</th>
+                    <th>Tanggal Jatuh Tempo</th>
+                    <th class="num">Pokok</th>
+                    <th class="num">Jasa</th>
+                    <th class="num">Total Angsuran</th>
+                </tr>
+            </thead>
+            <tbody>
+            {{range .Data.Ringkasan.Detail}}
+                <tr>
+                    <td>{{.Baris.AngsuranKe}}</td>
+                    <td>{{tanggal .Baris.TanggalJatuhTempo}}</td>
+                    <td class="num">{{rupiah .Baris.Pokok}}</td>
+                    <td class="num">{{rupiah .Baris.Jasa}}</td>
+                    <td class="num">{{rupiah (add_int64 .Baris.Pokok .Baris.Jasa)}}</td>
+                </tr>
+            {{end}}
+            </tbody>
+        </table>
+    </div>
+{{end}}

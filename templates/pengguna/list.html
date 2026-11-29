@@ -1,0 +1,39 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Daftar Pengguna</h3>
+        <a href="/pengguna/form" class="btn float-right">+ Tambah Pengguna</a>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Nama</th>
+                <th>Peran</th>
+                <th>Status</th>
+                <th>Dibuat Pada</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data}}
+            <tr>
+                <td>{{.Username}}</td>
+                <td>{{.Nama}}</td>
+                <td>{{.Peran}}</td>
+                <td>{{if .Aktif}}<span class="badge badge-ok">Aktif</span>{{else}}<span class="badge badge-muted">Nonaktif</span>{{end}}</td>
+                <td>{{waktu .CreatedAt}}</td>
+                <td>
+                    <a href="/pengguna/{{.ID}}/reset">Reset Sandi</a>
+                    {{if ne .ID $.User.ID}}
+                    <form style="display:inline" method="POST" action="/pengguna/{{.ID}}/status"
+                          onsubmit="return confirm('Ubah status pengguna ini?')">
+                        <input type="hidden" name="aktif" value="{{if .Aktif}}0{{else}}1{{end}}">
+                        <button type="submit" class="btn btn-light">{{if .Aktif}}Nonaktifkan{{else}}Aktifkan{{end}}</button>
+                    </form>
+                    {{end}}
+                </td>
+            </tr>
+        {{end}}
+        </tbody>
+    </table>
+{{end}}

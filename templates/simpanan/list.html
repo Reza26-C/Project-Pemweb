@@ -1,0 +1,82 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Daftar Transaksi Simpanan</h3>
+        {{if .User.Pengurus}}
+        <span class="float-right">
+            <a href="/simpanan/wajib-multi" class="btn btn-light">Setor Wajib Multi-Periode</a>
+            <a href="/simpanan/form" class="btn">+ Transaksi Simpanan</a>
+        </span>
+        {{end}}
+    </div>
+
+    <form class="search-bar" method="get" action="/simpanan">
+        <input type="text" name="q" value="{{.Data.Filter.Q}}" class="form-control" placeholder="Cari nama / nomor / no. bukti">
+        <select name="jenis" class="form-control">
+            <option value="">Semua jenis</option>
+            <option value="POKOK" {{if eq .Data.Filter.Jenis "POKOK"}}selected{{end}}>Pokok</option>
+            <option value="WAJIB" {{if eq .Data.Filter.Jenis "WAJIB"}}selected{{end}}>Wajib</option>
+            <option value="SUKARELA" {{if eq .Data.Filter.Jenis "SUKARELA"}}selected{{end}}>Sukarela</option>
+        </select>
+        <select name="arah" class="form-control">
+            <option value="">Setor &amp; Tarik</option>
+            <option value="SETOR" {{if eq .Data.Filter.Arah "SETOR"}}selected{{end}}>Setor</option>
+            <option value="TARIK" {{if eq .Data.Filter.Arah "TARIK"}}selected{{end}}>Tarik</option>
+        </select>
+        <select name="status" class="form-control">
+            <option value="">Semua status</option>
+            <option value="VALID" {{if eq .Data.Filter.Status "VALID"}}selected{{end}}>Valid</option>
+            <option value="BATAL" {{if eq .Data.Filter.Status "BATAL"}}selected{{end}}>Batal</option>
+        </select>
+        <input type="date" name="dari" value="{{.Data.Filter.Dari}}" class="form-control" title="Dari tanggal">
+        <input type="date" name="sampai" value="{{.Data.Filter.Sampai}}" class="form-control" title="Sampai tanggal">
+        <button type="submit" class="btn">Filter</button>
+        <a href="/simpanan" class="btn btn-light">Reset</a>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>No. Bukti</th>
+                <th>Anggota</th>
+                <th>Jenis</th>
+                <th>Mutasi</th>
+                <th class="num">Jumlah</th>
+                <th>Keterangan</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Daftar}}
+            <tr {{if eq .Status "BATAL"}}class="batal"{{end}}>
+                <td>{{tanggal .Tanggal}}</td>
+                <td>{{.NomorBukti}}</td>
+                <td><a href="/anggota/{{.AnggotaID}}">{{.NomorAnggota}} &middot; {{.NamaAnggota}}</a></td>
+                <td>{{.Jenis}}{{if .Periode}} ({{bulanIndo .Periode}}){{end}}</td>
+                <td>{{if eq .Arah "SETOR"}}<span class="badge badge-ok">Setor</span>{{else}}<span class="badge badge-warn">Tarik</span>{{end}}</td>
+                <td class="num">{{rupiah .Jumlah}}</td>
+                <td>{{.Keterangan}}{{if and (eq .Status "BATAL") .AlasanBatal}} [Alasan: {{.AlasanBatal}}]{{end}}</td>
+                <td>{{if eq .Status "VALID"}}<span class="badge badge-ok">Valid</span>{{else}}<span class="badge badge-muted">Batal</span>{{end}}</td>
+                <td>
+                    <a href="/simpanan/{{.ID}}/kuitansi">Bukti</a>
+                    {{if and $.User.Pengurus (eq .Status "VALID")}}
+                    <details style="display:inline-block; margin-left:6px;">
+                        <summary style="cursor:pointer; color:#9b2c2c; font-size:13px;">Batalkan</summary>
+                        <form method="post" action="/simpanan/{{.ID}}/batal" style="margin-top:6px;">
+                            <input type="hidden" name="kembali" value="/simpanan">
+                            <input type="text" name="alasan" class="form-control" placeholder="Alasan wajib diisi" required style="margin-bottom:4px; min-width:180px;">
+                            <button type="submit" class="btn btn-light" onclick="return confirm('Batalkan transaksi {{.NomorBukti}}?')">Konfirmasi Batal</button>
+                        </form>
+                    </details>
+                    {{end}}
+                </td>
+            </tr>
+        {{else}}
+            <tr><td colspan="9">Belum ada transaksi simpanan.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    {{template "paginasi" .Data}}
+{{end}}

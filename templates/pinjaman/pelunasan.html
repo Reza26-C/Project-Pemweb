@@ -1,0 +1,74 @@
+{{define "content"}}
+    <div class="page-head clearfix no-print">
+        <h3 class="float-left">Pelunasan Dipercepat &mdash; {{.Data.Pinjaman.NoPinjaman}}</h3>
+        <span class="float-right">
+            <button type="button" class="btn btn-light" onclick="window.print()">Cetak Kuotasi</button>
+            <a href="/pinjaman/{{.Data.Pinjaman.ID}}" class="btn btn-light">&larr; Kembali</a>
+        </span>
+    </div>
+
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+    {{if .Data.PesanInfo}}
+    <p class="alert alert-info">
+        {{.Data.PesanInfo}}
+        <br><a href="/pembayaran/form?pinjaman_id={{.Data.Pinjaman.ID}}">Buka Form Pembayaran Angsuran Biasa &rarr;</a>
+    </p>
+    {{end}}
+
+    <form class="search-bar no-print" method="get" action="/pinjaman/{{.Data.Pinjaman.ID}}/pelunasan">
+        <label for="tgl_kuotasi" style="margin-right:6px;">Tanggal Pelunasan:</label>
+        <input type="date" id="tgl_kuotasi" name="tanggal" value="{{iso .Data.Tanggal}}" class="form-control">
+        <button type="submit" class="btn btn-light">Hitung Kuotasi</button>
+    </form>
+
+    {{if .Data.Kuotasi}}
+    <div class="print-box form-wide">
+        <h4 style="margin-top:0;">Kuotasi Pelunasan Dipercepat ({{tanggal .Data.Kuotasi.Tanggal}})</h4>
+        <p>
+            No. Pinjaman: <strong>{{.Data.Pinjaman.NoPinjaman}}</strong> &middot;
+            Anggota: <strong>{{.Data.Pinjaman.NomorAnggota}} &mdash; {{.Data.Pinjaman.NamaAnggota}}</strong>
+        </p>
+
+        <table class="table">
+            <tbody>
+                <tr><td>Sisa Pokok Pinjaman (seluruh pokok belum dibayar)</td><td class="num">{{rupiah .Data.Kuotasi.SisaPokok}}</td></tr>
+                <tr><td>Jasa 1 Bulan Berjalan (angsuran terdekat belum jatuh tempo)</td><td class="num">{{rupiah .Data.Kuotasi.JasaBulanBerjalan}}</td></tr>
+                <tr><td>Biaya Administrasi ({{persen .Data.Pinjaman.BiayaAdminPersen}} &times; sisa pokok, tercatat terpisah)</td><td class="num">{{rupiah .Data.Kuotasi.BiayaAdmin}}</td></tr>
+                <tr><td>Tunggakan Jasa (angsuran sudah jatuh tempo)</td><td class="num">{{rupiah .Data.Kuotasi.TunggakanJasa}}</td></tr>
+                <tr><td>Denda Terutang</td><td class="num">{{rupiah .Data.Kuotasi.DendaTerutang}}</td></tr>
+                <tr><th>Total Yang Harus Dibayar Penuh</th><th class="num">{{rupiah .Data.Kuotasi.TotalPelunasan}}</th></tr>
+                <tr><td>Jasa Bulan-Bulan Berikutnya Dibebaskan (informasi)</td><td class="num">{{rupiah .Data.Kuotasi.JasaDibebaskan}}</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form class="form no-print" method="post" action="/pinjaman/{{.Data.Pinjaman.ID}}/pelunasan"
+          onsubmit="return confirm('Proses pelunasan dipercepat sebesar {{rupiah .Data.Kuotasi.TotalPelunasan}}? Aksi ini menandai pinjaman LUNAS.')">
+        <input type="hidden" name="idempotency_key" value="{{.Data.IdempotencyKey}}">
+        <input type="hidden" name="tanggal_pelunasan" value="{{iso .Data.Kuotasi.Tanggal}}">
+
+        <div class="form-group">
+            <label for="jumlah_bayar">Jumlah Diterima (harus tepat sama dengan total pelunasan)</label>
+            <input type="number" id="jumlah_bayar" name="jumlah_bayar" value="{{.Data.Kuotasi.TotalPelunasan}}" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="metode">Metode Pembayaran</label>
+            <select id="metode" name="metode" class="form-control">
+                <option value="Transfer" {{if eq .Data.Metode "Transfer"}}selected{{end}}>Transfer</option>
+                <option value="Tunai" {{if eq .Data.Metode "Tunai"}}selected{{end}}>Tunai</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="keterangan">Keterangan (opsional)</label>
+            <input type="text" id="keterangan" name="keterangan" value="{{.Data.Keterangan}}" class="form-control" placeholder="Pelunasan dipercepat">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Proses Pelunasan Dipercepat</button>
+            <a href="/pinjaman/{{.Data.Pinjaman.ID}}" class="btn btn-light">Batal</a>
+        </div>
+    </form>
+    {{end}}
+{{end}}

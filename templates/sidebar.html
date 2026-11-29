@@ -1,0 +1,28 @@
+{{define "sidebar"}}
+    <p class="menu-title">Menu Utama</p>
+    <ul>
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/anggota">Anggota</a></li>
+        <li><a href="/simpanan">Simpanan</a></li>
+        <li><a href="/pinjaman">Pinjaman</a></li>
+        <li><a href="/pembayaran">Pembayaran</a></li>
+    </ul>
+
+    <p class="menu-title menu-gap">Laporan &amp; Alat</p>
+    <ul>
+        <li><a href="/pinjaman/simulasi">Simulasi Pinjaman</a></li>
+        <li><a href="/laporan/tunggakan">Daftar Tunggakan</a></li>
+        <li><a href="/laporan/pendapatan">Pendapatan Jasa &amp; Denda</a></li>
+        <li><a href="/laporan/simpanan">Rekap Simpanan</a></li>
+    </ul>
+
+    {{if .User.Pengurus}}
+    <p class="menu-title menu-gap">Administrasi</p>
+    <ul>
+        <li><a href="/anggota/impor">Impor Anggota</a></li>
+        <li><a href="/pengguna">Pengguna</a></li>
+        <li><a href="/parameter">Parameter</a></li>
+        <li><a href="/audit">Audit Log</a></li>
+    </ul>
+    {{end}}
+{{end}}

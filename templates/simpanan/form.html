@@ -1,0 +1,88 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Form Transaksi Simpanan</h3>
+        <a href="/simpanan" class="btn btn-light float-right">&larr; Kembali</a>
+    </div>
+
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+
+    <form class="form form-wide" method="get" action="/simpanan/form" style="margin-bottom: 16px;">
+        <div class="form-group">
+            <label for="pilih_anggota">Pilih Anggota (muat ringkasan saldo &amp; periode)</label>
+            <div class="clearfix">
+                <select id="pilih_anggota" name="anggota_id" class="form-control" style="display:inline-block; width:75%;" onchange="this.form.submit()">
+                    <option value="">-- Pilih Anggota Aktif --</option>
+                    {{range .Data.AnggotaList}}
+                    <option value="{{.ID}}" {{if eq .ID $.Data.AnggotaID}}selected{{end}}>{{.Nomor}} - {{.Nama}}</option>
+                    {{end}}
+                </select>
+                <input type="hidden" name="arah" value="{{.Data.Arah}}">
+                <input type="hidden" name="jenis" value="{{.Data.Jenis}}">
+                <button type="submit" class="btn btn-light">Muat</button>
+            </div>
+        </div>
+    </form>
+
+    {{if .Data.Info}}
+    <div class="alert alert-info">
+        <strong>{{.Data.Info.Anggota.Nomor}} - {{.Data.Info.Anggota.Nama}}</strong><br>
+        Simpanan Pokok: {{if .Data.Info.PokokSudah}}Sudah lunas ({{rupiah .Data.Info.SaldoPokok}}){{else}}Belum dibayar (wajib {{rupiah .Data.Param.SimpananPokok}}){{end}} &middot;
+        Simpanan Wajib: {{rupiah .Data.Info.SaldoWajib}} &middot;
+        Saldo Sukarela (maks. penarikan): <strong>{{rupiah .Data.Info.SaldoSukarela}}</strong>
+        {{if .Data.Info.PeriodeBelum}}
+        <br>Periode wajib belum dibayar s.d. bulan ini:
+        {{range $i, $p := .Data.Info.PeriodeBelum}}{{if $i}}, {{end}}{{bulanIndo $p}}{{end}}
+        {{end}}
+    </div>
+    {{end}}
+
+    <form class="form" method="post" action="/simpanan">
+        <input type="hidden" name="anggota_id" value="{{.Data.AnggotaID}}">
+
+        <div class="form-group">
+            <label>Jenis Transaksi</label>
+            <label style="display:inline-block; font-weight:normal; margin-right:16px;">
+                <input type="radio" name="arah" value="SETOR" {{if ne .Data.Arah "TARIK"}}checked{{end}}> Setor Simpanan
+            </label>
+            <label style="display:inline-block; font-weight:normal;">
+                <input type="radio" name="arah" value="TARIK" {{if eq .Data.Arah "TARIK"}}checked{{end}}> Tarik (hanya sukarela)
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label for="jenis">Jenis Simpanan</label>
+            <select id="jenis" name="jenis" class="form-control">
+                <option value="POKOK" {{if eq .Data.Jenis "POKOK"}}selected{{end}}>Simpanan Pokok ({{rupiah .Data.Param.SimpananPokok}})</option>
+                <option value="WAJIB" {{if eq .Data.Jenis "WAJIB"}}selected{{end}}>Simpanan Wajib ({{rupiah .Data.Param.SimpananWajib}}/bulan)</option>
+                <option value="SUKARELA" {{if eq .Data.Jenis "SUKARELA"}}selected{{end}}>Simpanan Sukarela (nominal bebas)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="periode">Periode Bulan (khusus Simpanan Wajib)</label>
+            <input type="month" id="periode" name="periode" value="{{.Data.Periode}}" class="form-control">
+            <p class="form-hint">Diisi jika memilih Simpanan Wajib (format YYYY-MM).</p>
+        </div>
+
+        <div class="form-group">
+            <label for="jumlah">Jumlah (Rp)</label>
+            <input type="number" id="jumlah" name="jumlah" value="{{if gt .Data.Jumlah 0}}{{.Data.Jumlah}}{{end}}" min="1" class="form-control" required>
+            <p class="form-hint">Pokok tepat {{rupiah .Data.Param.SimpananPokok}}; Wajib tepat {{rupiah .Data.Param.SimpananWajib}}; Sukarela bebas &gt; 0.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="tanggal">Tanggal Transaksi</label>
+            <input type="date" id="tanggal" name="tanggal" value="{{iso .Data.Tanggal}}" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="keterangan">Keterangan (opsional)</label>
+            <input type="text" id="keterangan" name="keterangan" value="{{.Data.Keterangan}}" class="form-control" placeholder="Contoh: Setoran wajib bulanan">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Simpan Transaksi</button>
+            <a href="/simpanan" class="btn btn-light">Batal</a>
+        </div>
+    </form>
+{{end}}

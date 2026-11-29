@@ -1,0 +1,69 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Pencairan Pinjaman</h3>
+        <a href="/pinjaman/{{.Data.Pinjaman.ID}}" class="btn btn-light float-right">&larr; Kembali</a>
+    </div>
+
+    <p class="alert alert-info">
+        <strong>{{.Data.Pinjaman.NoPinjaman}} &mdash; {{.Data.Pinjaman.NamaAnggota}}</strong><br>
+        Pinjaman {{rupiah .Data.Pinjaman.JumlahPinjaman}} &middot; Tenor {{.Data.Pinjaman.TenorBulan}} bulan &middot;
+        Jasa {{persen .Data.Pinjaman.TarifJasaPersen}}/bulan flat
+        {{if .Data.Pinjaman.NamaPenyetuju}}&middot; Disetujui {{tanggal .Data.Pinjaman.TanggalDisetujui}} oleh {{.Data.Pinjaman.NamaPenyetuju}}{{end}}
+    </p>
+
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+
+    <form class="form" method="post" action="/pinjaman/{{.Data.Pinjaman.ID}}/cairkan"
+          onsubmit="return confirm('Cairkan pinjaman ini dan buat jadwal angsuran permanen?')">
+        <div class="form-group">
+            <label for="tanggal_pencairan">Tanggal Pencairan</label>
+            <input type="date" id="tanggal_pencairan" name="tanggal_pencairan" value="{{iso .Data.Tanggal}}" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="metode_pencairan">Metode Pencairan</label>
+            <select id="metode_pencairan" name="metode_pencairan" class="form-control">
+                <option value="Transfer" {{if eq .Data.Metode "Transfer"}}selected{{end}}>Transfer</option>
+                <option value="Tunai" {{if eq .Data.Metode "Tunai"}}selected{{end}}>Tunai</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="referensi_pencairan">Referensi / Keterangan</label>
+            <input type="text" id="referensi_pencairan" name="referensi_pencairan" value="{{.Data.Referensi}}" class="form-control" placeholder="Contoh: Transfer ke rek. gaji">
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn">Cairkan Pinjaman</button>
+            <a href="/pinjaman/{{.Data.Pinjaman.ID}}" class="btn btn-light">Kembali</a>
+        </div>
+    </form>
+
+    <h4>Pratinjau Jadwal Angsuran</h4>
+    <p class="form-hint">Pengecekan ulang dilakukan saat pencairan. Setelah dicairkan, jadwal tidak dapat diubah (BR-16).</p>
+    <table class="table form-wide">
+        <thead>
+            <tr>
+                <th>Ke</th>
+                <th>Jatuh Tempo</th>
+                <th class="num">Pokok</th>
+                <th class="num">Jasa</th>
+                <th class="num">Angsuran</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Jadwal}}
+            <tr>
+                <td>{{.AngsuranKe}}</td>
+                <td>{{tanggal .TanggalJatuhTempo}}</td>
+                <td class="num">{{rupiah .Pokok}}</td>
+                <td class="num">{{rupiah .Jasa}}</td>
+                <td class="num">{{rupiah (add_int64 .Pokok .Jasa)}}</td>
+            </tr>
+        {{end}}
+            <tr>
+                <th colspan="2">Total</th>
+                <th class="num">{{rupiah .Data.Pinjaman.JumlahPinjaman}}</th>
+                <th class="num">{{rupiah .Data.TotalJasa}}</th>
+                <th class="num">{{rupiah .Data.TotalAll}}</th>
+            </tr>
+        </tbody>
+    </table>
+{{end}}

@@ -1,0 +1,9 @@
+{{define "paginasi"}}
+    <div class="pagination clearfix">
+        <span class="float-left">Halaman {{.Halaman}} dari {{.JumlahHalaman}} &middot; {{.Total}} data</span>
+        <span class="float-right">
+            {{if .LinkPrev}}<a href="{{.LinkPrev}}" class="btn btn-light">&larr; Sebelumnya</a>{{end}}
+            {{if .LinkNext}}<a href="{{.LinkNext}}" class="btn btn-light">Berikutnya &rarr;</a>{{end}}
+        </span>
+    </div>
+{{end}}

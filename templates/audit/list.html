@@ -1,0 +1,55 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Audit Log</h3>
+    </div>
+
+    <form class="search-bar" method="get" action="/audit">
+        <select name="tabel" class="form-control">
+            <option value="">Semua data</option>
+            <option value="pengguna" {{if eq .Data.Tabel "pengguna"}}selected{{end}}>Pengguna</option>
+            <option value="anggota" {{if eq .Data.Tabel "anggota"}}selected{{end}}>Anggota</option>
+            <option value="simpanan" {{if eq .Data.Tabel "simpanan"}}selected{{end}}>Simpanan</option>
+            <option value="pinjaman" {{if eq .Data.Tabel "pinjaman"}}selected{{end}}>Pinjaman</option>
+            <option value="pembayaran" {{if eq .Data.Tabel "pembayaran"}}selected{{end}}>Pembayaran</option>
+            <option value="parameter" {{if eq .Data.Tabel "parameter"}}selected{{end}}>Parameter</option>
+        </select>
+        <button type="submit" class="btn">Filter</button>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Waktu</th>
+                <th>Pengguna</th>
+                <th>Aksi</th>
+                <th>Data</th>
+                <th>Keterangan</th>
+                <th>Rincian</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Daftar}}
+            <tr>
+                <td>{{waktu .Waktu}}</td>
+                <td>{{.Username}}</td>
+                <td>{{.Aksi}}</td>
+                <td>{{.Tabel}} #{{.RekamanID}}</td>
+                <td>{{.Keterangan}}</td>
+                <td>
+                    {{if or .Sebelum .Sesudah}}
+                    <details>
+                        <summary>Lihat</summary>
+                        {{if .Sebelum}}<p>Sebelum:</p><pre class="json">{{.Sebelum}}</pre>{{end}}
+                        {{if .Sesudah}}<p>Sesudah:</p><pre class="json">{{.Sesudah}}</pre>{{end}}
+                    </details>
+                    {{end}}
+                </td>
+            </tr>
+        {{else}}
+            <tr><td colspan="6">Belum ada catatan.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    {{template "paginasi" .Data}}
+{{end}}

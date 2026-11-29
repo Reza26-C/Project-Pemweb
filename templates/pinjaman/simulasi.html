@@ -1,0 +1,55 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Kalkulator Simulasi Pinjaman</h3>
+        <a href="/pinjaman" class="btn btn-light float-right">&larr; Kembali</a>
+    </div>
+
+    <p class="form-hint">Simulasi tidak menyimpan data. Tarif jasa flat saat ini: <strong>{{persen .Data.Param.TarifJasaPersen}}</strong> per bulan.</p>
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+
+    <form class="search-bar" method="get" action="/pinjaman/simulasi">
+        <input type="number" name="jumlah" value="{{.Data.Jumlah}}" min="100000" step="{{.Data.Param.KelipatanPinjaman}}" class="form-control" placeholder="Jumlah pinjaman" required>
+        <input type="number" name="tenor" value="{{.Data.Tenor}}" min="{{.Data.Param.TenorMin}}" max="{{.Data.Param.TenorMax}}" class="form-control" placeholder="Tenor (bulan)" required>
+        <input type="date" name="tanggal" value="{{iso .Data.Tanggal}}" class="form-control" title="Perkiraan tanggal pencairan">
+        <button type="submit" class="btn">Hitung Simulasi</button>
+    </form>
+
+    {{if .Data.Jadwal}}
+    <div class="cards" style="margin-bottom:16px;">
+        <div class="card"><div class="card-label">Pokok / Bulan</div><div class="card-val">{{rupiah .Data.PokokBulan}}</div></div>
+        <div class="card"><div class="card-label">Jasa / Bulan</div><div class="card-val">{{rupiah .Data.JasaBulan}}</div></div>
+        <div class="card"><div class="card-label">Angsuran / Bulan</div><div class="card-val">{{rupiah .Data.AngsuranBulan}}</div></div>
+        <div class="card"><div class="card-label">Total Bayar</div><div class="card-val">{{rupiah .Data.TotalBayar}}</div></div>
+    </div>
+
+    <h4>Pratinjau Jadwal Angsuran</h4>
+    <table class="table form-wide">
+        <thead>
+            <tr>
+                <th>Ke</th>
+                <th>Jatuh Tempo</th>
+                <th class="num">Pokok</th>
+                <th class="num">Jasa</th>
+                <th class="num">Angsuran</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Jadwal}}
+            <tr>
+                <td>{{.AngsuranKe}}</td>
+                <td>{{tanggal .TanggalJatuhTempo}}</td>
+                <td class="num">{{rupiah .Pokok}}</td>
+                <td class="num">{{rupiah .Jasa}}</td>
+                <td class="num">{{rupiah (add_int64 .Pokok .Jasa)}}</td>
+            </tr>
+        {{end}}
+            <tr>
+                <th colspan="2">Total</th>
+                <th class="num">{{rupiah .Data.Jumlah}}</th>
+                <th class="num">{{rupiah .Data.TotalJasa}}</th>
+                <th class="num">{{rupiah .Data.TotalBayar}}</th>
+            </tr>
+        </tbody>
+    </table>
+    {{end}}
+{{end}}

@@ -1,0 +1,72 @@
+{{define "content"}}
+    <div class="page-head clearfix no-print">
+        <h3 class="float-left">Kuitansi Pembayaran Pinjaman</h3>
+        <span class="float-right">
+            <button type="button" class="btn" onclick="window.print()">Cetak Kuitansi</button>
+            <a href="/pinjaman/{{.Data.Pinjaman.ID}}" class="btn btn-light">Detail Pinjaman</a>
+            <a href="/pembayaran" class="btn btn-light">Riwayat Pembayaran</a>
+        </span>
+    </div>
+
+    <div class="print-box form-wide">
+        <h3 style="margin-bottom:4px;">KOPERASI KARYAWAN SEJAHTERA</h3>
+        <p style="color:#8a94a6; margin-bottom:16px;">
+            {{if eq .Data.Pembayaran.Jenis "PELUNASAN_DIPERCEPAT"}}Kuitansi Pelunasan Dipercepat{{else}}Kuitansi Pembayaran Angsuran{{end}}
+        </p>
+
+        {{if eq .Data.Pembayaran.Status "BATAL"}}
+        <p class="alert alert-error"><strong>PEMBAYARAN DIBATALKAN</strong> &mdash; Alasan: {{.Data.Pembayaran.AlasanBatal}}</p>
+        {{end}}
+
+        <table class="table">
+            <tbody>
+                <tr><th style="width:200px;">Nomor Bukti</th><td><strong>{{.Data.Pembayaran.NoBukti}}</strong></td></tr>
+                <tr><th>No. Pinjaman</th><td>{{.Data.Pinjaman.NoPinjaman}}</td></tr>
+                <tr><th>Anggota</th><td>{{.Data.Pinjaman.NomorAnggota}} &mdash; {{.Data.Pinjaman.NamaAnggota}} ({{.Data.Pinjaman.Departemen}})</td></tr>
+                <tr><th>Tanggal Bayar</th><td>{{tanggal .Data.Pembayaran.Tanggal}}</td></tr>
+                <tr><th>Metode</th><td>{{.Data.Pembayaran.Metode}}</td></tr>
+                <tr><th>Total Dibayar</th><td><strong>{{rupiah .Data.Pembayaran.Jumlah}}</strong></td></tr>
+                {{if .Data.Pembayaran.Keterangan}}<tr><th>Keterangan</th><td>{{.Data.Pembayaran.Keterangan}}</td></tr>{{end}}
+            </tbody>
+        </table>
+
+        <h4>Rincian Alokasi Pembayaran</h4>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Angsuran</th>
+                    <th>Komponen</th>
+                    <th>Keterlambatan</th>
+                    <th class="num">Jumlah</th>
+                </tr>
+            </thead>
+            <tbody>
+            {{range .Data.Alokasi}}
+                <tr>
+                    <td>{{if .AngsuranKe.Valid}}Ke-{{.AngsuranKe.Int64}}{{else}}-{{end}}</td>
+                    <td>{{.Komponen}}</td>
+                    <td>{{if gt .HariTerlambat 0}}{{.HariTerlambat}} hari{{else}}-{{end}}</td>
+                    <td class="num">{{rupiah .Jumlah}}</td>
+                </tr>
+            {{end}}
+                <tr>
+                    <th colspan="3">Total</th>
+                    <th class="num">{{rupiah .Data.Pembayaran.Jumlah}}</th>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Sisa Pinjaman Saat Ini</h4>
+        <table class="table">
+            <tbody>
+                <tr><td>Status Pinjaman</td><td><strong>{{.Data.Pinjaman.Status}}</strong></td></tr>
+                <tr><td>Sisa Pokok</td><td class="num">{{rupiah .Data.Ringkasan.SisaPokok}}</td></tr>
+                <tr><td>Sisa Jasa (Jadwal)</td><td class="num">{{rupiah .Data.Ringkasan.SisaJasa}}</td></tr>
+                <tr><td>Denda Berjalan</td><td class="num">{{rupiah .Data.Ringkasan.DendaBerjalan}}</td></tr>
+                {{if gt .Data.JasaBebas 0}}
+                <tr><td>Jasa Dibebaskan (Pelunasan Dipercepat)</td><td class="num">{{rupiah .Data.JasaBebas}}</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+{{end}}

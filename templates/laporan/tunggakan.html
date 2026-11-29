@@ -1,0 +1,68 @@
+{{define "content"}}
+    <div class="page-head clearfix no-print">
+        <h3 class="float-left">Laporan Daftar Anggota Menunggak</h3>
+        <span class="float-right">
+            <a href="/laporan/tunggakan?tanggal={{iso .Data.Tanggal}}&amp;min_hari={{.Data.MinHari}}&amp;departemen={{.Data.Departemen}}&amp;ekspor=csv" class="btn btn-light">Ekspor CSV</a>
+            <button type="button" class="btn" onclick="window.print()">Cetak PDF</button>
+        </span>
+    </div>
+
+    <form class="search-bar no-print" method="get" action="/laporan/tunggakan">
+        <label for="tgl" style="margin-right:4px;">Per Tanggal:</label>
+        <input type="date" id="tgl" name="tanggal" value="{{iso .Data.Tanggal}}" class="form-control">
+        <input type="number" name="min_hari" value="{{.Data.MinHari}}" min="0" class="form-control" placeholder="Min. hari terlambat" title="Minimal hari terlambat">
+        <select name="departemen" class="form-control">
+            <option value="">Semua departemen</option>
+            {{range .Data.DaftarDept}}
+            <option value="{{.}}" {{if eq . $.Data.Departemen}}selected{{end}}>{{.}}</option>
+            {{end}}
+        </select>
+        <button type="submit" class="btn">Tampilkan</button>
+        <a href="/laporan/tunggakan" class="btn btn-light">Reset</a>
+    </form>
+
+    <p class="form-hint">Per tanggal acuan: <strong>{{tanggal .Data.Tanggal}}</strong> &middot; Jumlah pinjaman menunggak: <strong>{{len .Data.Daftar}}</strong></p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>No. Pinjaman</th>
+                <th>Anggota</th>
+                <th>Departemen</th>
+                <th>Angs. Menunggak</th>
+                <th>Terlambat Maks</th>
+                <th class="num">Tunggakan Pokok</th>
+                <th class="num">Tunggakan Jasa</th>
+                <th class="num">Denda Berjalan</th>
+                <th class="num">Total Tunggakan</th>
+                <th class="num">Sisa Pokok Pinjaman</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Daftar}}
+            <tr>
+                <td><a href="/pinjaman/{{.PinjamanID}}/kartu">{{.NoPinjaman}}</a></td>
+                <td><a href="/anggota/{{.AnggotaID}}">{{.NomorAnggota}} &middot; {{.NamaAnggota}}</a></td>
+                <td>{{.Departemen}}</td>
+                <td>{{.JumlahMenunggak}} angsuran</td>
+                <td><span class="badge badge-warn">{{.HariTerlambat}} hari</span></td>
+                <td class="num">{{rupiah .TunggakanPokok}}</td>
+                <td class="num">{{rupiah .TunggakanJasa}}</td>
+                <td class="num">{{rupiah .DendaBerjalan}}</td>
+                <td class="num"><strong>{{rupiah .TotalTunggakan}}</strong></td>
+                <td class="num">{{rupiah .SisaPokok}}</td>
+            </tr>
+        {{else}}
+            <tr><td colspan="10">Tidak ada anggota menunggak sesuai filter ini.</td></tr>
+        {{end}}
+            {{if .Data.Daftar}}
+            <tr>
+                <th colspan="7">Total</th>
+                <th class="num">{{rupiah .Data.TotalDenda}}</th>
+                <th class="num">{{rupiah .Data.TotalTunggakan}}</th>
+                <th class="num">{{rupiah .Data.TotalSisaPokok}}</th>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+{{end}}

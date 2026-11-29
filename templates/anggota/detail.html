@@ -1,0 +1,156 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Detail Anggota</h3>
+        <a href="/anggota" class="btn btn-light float-right">&larr; Kembali</a>
+    </div>
+
+    {{if .Data.Pesan}}<p class="alert alert-error">{{.Data.Pesan}}</p>{{end}}
+    {{if not .Data.PokokLengkap}}<p class="alert alert-info">Data anggota belum lengkap: simpanan pokok belum tercatat.</p>{{end}}
+
+    <div class="form">
+        <div class="form-group">
+            <label for="nomor">Nomor Anggota</label>
+            <input type="text" value="{{.Data.Anggota.Nomor}}" id="nomor" class="form-control" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="nama">Nama Lengkap</label>
+            <input type="text" value="{{.Data.Anggota.Nama}}" id="nama" class="form-control" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="nik">NIK Karyawan</label>
+            <input type="text" value="{{.Data.Anggota.NIK}}" id="nik" class="form-control" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="departemen">Departemen</label>
+            <input type="text" value="{{.Data.Anggota.Departemen}}" id="departemen" class="form-control" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="kontak">Kontak</label>
+            <input type="text" value="{{.Data.Anggota.Kontak}}" id="kontak" class="form-control" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="tgl">Tanggal Daftar</label>
+            <input type="text" value="{{tanggal .Data.Anggota.TanggalDaftar}}" id="tgl" class="form-control" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="status">Status Keanggotaan</label>
+            <input type="text" value="{{.Data.Anggota.Status}}" id="status" class="form-control" readonly>
+        </div>
+
+        {{if .User.Pengurus}}
+        <div class="form-actions">
+            <a href="/anggota/{{.Data.Anggota.ID}}/edit" class="btn">Edit</a>
+            {{if eq .Data.Anggota.Status "AKTIF"}}
+            <form style="display:inline" method="post" action="/anggota/{{.Data.Anggota.ID}}/status"
+                  onsubmit="return confirm('Ubah status anggota menjadi KELUAR?')">
+                <input type="hidden" name="status" value="KELUAR">
+                <button type="submit" class="btn btn-light">Tandai Keluar</button>
+            </form>
+            {{else}}
+            <form style="display:inline" method="post" action="/anggota/{{.Data.Anggota.ID}}/status"
+                  onsubmit="return confirm('Aktifkan kembali anggota ini?')">
+                <input type="hidden" name="status" value="AKTIF">
+                <button type="submit" class="btn btn-light">Aktifkan Kembali</button>
+            </form>
+            {{end}}
+        </div>
+        {{end}}
+    </div>
+
+    <h4>Saldo Simpanan</h4>
+    <div style="margin-bottom:12px;">
+        {{if .User.Pengurus}}
+        <a href="/simpanan/form?anggota_id={{.Data.Anggota.ID}}" class="btn">+ Setor Simpanan</a>
+        <a href="/simpanan/form?anggota_id={{.Data.Anggota.ID}}&amp;arah=TARIK&amp;jenis=SUKARELA" class="btn btn-light">Tarik Sukarela</a>
+        <a href="/simpanan/wajib-multi?anggota_id={{.Data.Anggota.ID}}" class="btn btn-light">Setor Wajib Multi</a>
+        <a href="/pinjaman/form?anggota_id={{.Data.Anggota.ID}}" class="btn btn-light">Ajukan Pinjaman</a>
+        {{end}}
+        <a href="/anggota/{{.Data.Anggota.ID}}/buku" class="btn btn-light">Buku Simpanan &amp; Cetak</a>
+    </div>
+    <table class="table form-wide">
+        <tbody>
+            <tr><td>Simpanan Pokok</td><td class="num">{{rupiah .Data.Pokok}}</td></tr>
+            <tr><td>Simpanan Wajib</td><td class="num">{{rupiah .Data.Wajib}}</td></tr>
+            <tr><td>Simpanan Sukarela</td><td class="num">{{rupiah .Data.Sukarela}}</td></tr>
+            <tr><th>Total</th><th class="num">{{rupiah .Data.Total}}</th></tr>
+        </tbody>
+    </table>
+
+    <h4>Buku Simpanan</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>No. Bukti</th>
+                <th>Jenis</th>
+                <th>Keterangan</th>
+                <th class="num">Setor</th>
+                <th class="num">Tarik</th>
+                <th class="num">Saldo</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Buku}}
+            <tr {{if eq .Status "BATAL"}}class="batal"{{end}}>
+                <td>{{tanggal .Tanggal}}</td>
+                <td><a href="/simpanan/{{.ID}}/kuitansi">{{.NomorBukti}}</a></td>
+                <td>{{.Jenis}}{{if .Periode}} ({{bulanIndo .Periode}}){{end}}</td>
+                <td>{{.Keterangan}}{{if eq .Status "BATAL"}} [BATAL{{if .AlasanBatal}}: {{.AlasanBatal}}{{end}}]{{end}}</td>
+                <td class="num">{{if eq .Arah "SETOR"}}{{rupiah .Jumlah}}{{end}}</td>
+                <td class="num">{{if eq .Arah "TARIK"}}{{rupiah .Jumlah}}{{end}}</td>
+                <td class="num">{{rupiah .Saldo}}</td>
+                <td>
+                    <a href="/simpanan/{{.ID}}/kuitansi">Bukti</a>
+                    {{if and $.User.Pengurus (eq .Status "VALID")}}
+                    <details style="display:inline-block; margin-left:6px;">
+                        <summary style="cursor:pointer; color:#9b2c2c; font-size:13px;">Batalkan</summary>
+                        <form method="post" action="/simpanan/{{.ID}}/batal" style="margin-top:6px;">
+                            <input type="hidden" name="kembali" value="/anggota/{{$.Data.Anggota.ID}}">
+                            <input type="text" name="alasan" class="form-control" placeholder="Alasan wajib diisi" required style="margin-bottom:4px; min-width:160px;">
+                            <button type="submit" class="btn btn-light" onclick="return confirm('Batalkan transaksi {{.NomorBukti}}?')">Konfirmasi</button>
+                        </form>
+                    </details>
+                    {{end}}
+                </td>
+            </tr>
+        {{else}}
+            <tr><td colspan="8">Belum ada transaksi simpanan.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    <h4>Riwayat Pinjaman</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>No. Pinjaman</th>
+                <th>Tanggal Pengajuan</th>
+                <th class="num">Jumlah</th>
+                <th>Tenor</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Pinjaman}}
+            <tr>
+                <td><a href="/pinjaman/{{.ID}}">{{if .NoPinjaman}}{{.NoPinjaman}}{{else}}#{{.ID}}{{end}}</a></td>
+                <td>{{tanggal .TanggalPengajuan}}</td>
+                <td class="num">{{rupiah .Jumlah}}</td>
+                <td>{{.Tenor}} bulan</td>
+                <td>{{.Status}}</td>
+                <td><a href="/pinjaman/{{.ID}}">Detail</a> &middot; <a href="/pinjaman/{{.ID}}/kartu">Kartu</a></td>
+            </tr>
+        {{else}}
+            <tr><td colspan="6">Belum pernah mengajukan pinjaman.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+{{end}}

@@ -1,0 +1,12 @@
+{{define "header"}}
+    <span class="brand">Koperasi Karyawan Sejahtera</span>
+    <span class="tagline">Sistem simpan pinjam</span>
+    {{if .User}}
+    <div class="user">
+        {{.User.Nama}} &middot; {{.User.Peran}}
+        <form method="POST" action="/logout">
+            <button type="submit" class="btn btn-light">Keluar</button>
+        </form>
+    </div>
+    {{end}}
+{{end}}

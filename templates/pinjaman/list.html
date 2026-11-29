@@ -1,0 +1,72 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Daftar Pinjaman</h3>
+        <span class="float-right">
+            <a href="/pinjaman/simulasi" class="btn btn-light">Kalkulator Simulasi</a>
+            {{if .User.Pengurus}}<a href="/pinjaman/form" class="btn">+ Ajukan Pinjaman</a>{{end}}
+        </span>
+    </div>
+
+    <form class="search-bar" method="get" action="/pinjaman">
+        <input type="text" name="q" value="{{.Data.Filter.Q}}" class="form-control" placeholder="Cari nama / nomor / no. pinjaman">
+        <select name="status" class="form-control">
+            <option value="">Semua status</option>
+            <option value="DIAJUKAN" {{if eq .Data.Filter.Status "DIAJUKAN"}}selected{{end}}>Diajukan</option>
+            <option value="DISETUJUI" {{if eq .Data.Filter.Status "DISETUJUI"}}selected{{end}}>Disetujui</option>
+            <option value="AKTIF" {{if eq .Data.Filter.Status "AKTIF"}}selected{{end}}>Aktif</option>
+            <option value="LUNAS" {{if eq .Data.Filter.Status "LUNAS"}}selected{{end}}>Lunas</option>
+            <option value="DITOLAK" {{if eq .Data.Filter.Status "DITOLAK"}}selected{{end}}>Ditolak</option>
+            <option value="DIBATALKAN" {{if eq .Data.Filter.Status "DIBATALKAN"}}selected{{end}}>Dibatalkan</option>
+        </select>
+        <input type="date" name="dari" value="{{.Data.Filter.Dari}}" class="form-control" title="Dari tanggal pengajuan">
+        <input type="date" name="sampai" value="{{.Data.Filter.Sampai}}" class="form-control" title="Sampai tanggal pengajuan">
+        <button type="submit" class="btn">Filter</button>
+        <a href="/pinjaman" class="btn btn-light">Reset</a>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>No. Pinjaman</th>
+                <th>Anggota</th>
+                <th>Tgl Pengajuan</th>
+                <th class="num">Jumlah</th>
+                <th>Tenor</th>
+                <th class="num">Sisa Pokok</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .Data.Daftar}}
+            <tr>
+                <td><a href="/pinjaman/{{.ID}}">{{if .NoPinjaman}}{{.NoPinjaman}}{{else}}#{{.ID}}{{end}}</a></td>
+                <td><a href="/anggota/{{.AnggotaID}}">{{.NomorAnggota}} &middot; {{.NamaAnggota}}</a></td>
+                <td>{{tanggal .TanggalPengajuan}}</td>
+                <td class="num">{{rupiah .JumlahPinjaman}}</td>
+                <td>{{.TenorBulan}} bln</td>
+                <td class="num">{{rupiah .SisaPokok}}</td>
+                <td>
+                    {{if eq .Status "AKTIF"}}<span class="badge badge-ok">Aktif</span>
+                    {{else if eq .Status "LUNAS"}}<span class="badge badge-muted">Lunas</span>
+                    {{else if or (eq .Status "DITOLAK") (eq .Status "DIBATALKAN")}}<span class="badge badge-warn">{{.Status}}</span>
+                    {{else}}<span class="badge">{{.Status}}</span>{{end}}
+                </td>
+                <td>
+                    <a href="/pinjaman/{{.ID}}">Detail</a>
+                    {{if or (eq .Status "AKTIF") (eq .Status "LUNAS")}}
+                    &middot; <a href="/pinjaman/{{.ID}}/kartu">Kartu</a>
+                    {{end}}
+                    {{if and $.User.Pengurus (eq .Status "DISETUJUI")}}
+                    &middot; <a href="/pinjaman/{{.ID}}/cairkan">Cairkan</a>
+                    {{end}}
+                </td>
+            </tr>
+        {{else}}
+            <tr><td colspan="8">Belum ada data pinjaman.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    {{template "paginasi" .Data}}
+{{end}}

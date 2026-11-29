@@ -1,0 +1,83 @@
+{{define "content"}}
+    <div class="page-head clearfix">
+        <h3 class="float-left">Dashboard</h3>
+        <span class="float-right form-hint" style="line-height:34px;">Halo, {{.User.Nama}} ({{.User.Peran}})</span>
+    </div>
+
+    <div class="cards" style="margin-bottom:20px;">
+        <div class="card">
+            <div class="card-label">Anggota Aktif</div>
+            <div class="card-val">{{.Data.AnggotaAktif}}</div>
+            <div class="card-sub">Total terdaftar {{.Data.TotalAnggota}}</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Total Simpanan</div>
+            <div class="card-val">{{rupiah .Data.TotalSimpanan}}</div>
+            <div class="card-sub">Pokok + wajib + sukarela</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Sisa Pokok Pinjaman</div>
+            <div class="card-val">{{rupiah .Data.SisaPokokPinjaman}}</div>
+            <div class="card-sub">{{.Data.PinjamanAktifCount}} pinjaman aktif</div>
+        </div>
+        <div class="card">
+            <div class="card-label">Anggota Menunggak</div>
+            <div class="card-val" style="color:#9b2c2c;">{{.Data.JumlahMenunggak}}</div>
+            <div class="card-sub">Total tunggakan {{rupiah .Data.TotalTunggakan}}</div>
+        </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+            <div class="clearfix" style="margin-bottom:8px;">
+                <strong class="float-left">Pendapatan Jasa &amp; Denda (6 Bulan Terakhir)</strong>
+                <span class="float-right chart-legend">
+                    <span class="legend-dot legend-jasa"></span> Jasa
+                    <span class="legend-dot legend-denda" style="margin-left:10px;"></span> Denda
+                </span>
+            </div>
+            <div class="bar-chart">
+            {{range .Data.Grafik6Bulan}}
+                <div class="bar-group">
+                    <div class="bar-pair">
+                        <div class="bar bar-jasa" style="height:{{.TinggiJasaPct}}%;" title="Jasa: {{rupiah .PendapatanJasa}}"></div>
+                        <div class="bar bar-denda" style="height:{{.TinggiDendaPct}}%;" title="Denda: {{rupiah .PendapatanDenda}}"></div>
+                    </div>
+                    <div class="bar-label">{{bulanIndo .Bulan}}</div>
+                </div>
+            {{end}}
+            </div>
+            <p style="margin-top:8px; margin-bottom:0;"><a href="/laporan/pendapatan">Lihat Laporan Pendapatan &rarr;</a></p>
+        </div>
+
+        <div class="card">
+            <h4 style="margin-top:0;">Jatuh Tempo 7 Hari ke Depan</h4>
+            <table class="table" style="margin-bottom:8px;">
+                <tbody>
+                {{range .Data.JatuhTempo7Hari}}
+                    <tr>
+                        <td>
+                            <a href="/pinjaman/{{.PinjamanID}}"><strong>{{.NamaAnggota}}</strong></a><br>
+                            <small class="form-hint">{{.NoPinjaman}} &middot; Angsuran ke-{{.AngsuranKe}} &middot; Jt tempo {{tanggal .JatuhTempo}}</small>
+                        </td>
+                        <td class="num"><strong>{{rupiah .Jumlah}}</strong></td>
+                    </tr>
+                {{else}}
+                    <tr><td colspan="2">Tidak ada angsuran jatuh tempo dalam 7 hari ke depan.</td></tr>
+                {{end}}
+                </tbody>
+            </table>
+            <p style="margin-bottom:0;"><a href="/laporan/tunggakan">Lihat Daftar Tunggakan &rarr;</a></p>
+        </div>
+    </div>
+
+    {{if .User.Pengurus}}
+    <div class="card">
+        <strong style="display:block; margin-bottom:10px;">Pintasan Cepat</strong>
+        <a href="/anggota/form" class="btn btn-light">+ Anggota Baru</a>
+        <a href="/simpanan/form" class="btn btn-light">Setor Simpanan</a>
+        <a href="/pinjaman/form" class="btn btn-light">Ajukan Pinjaman</a>
+        <a href="/pembayaran/form" class="btn">Bayar Angsuran</a>
+    </div>
+    {{end}}
+{{end}}

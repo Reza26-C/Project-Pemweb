@@ -1,0 +1,41 @@
+{{define "content"}}
+    <div class="page-head clearfix no-print">
+        <h3 class="float-left">Tanda Terima Transaksi Simpanan</h3>
+        <span class="float-right">
+            <button type="button" class="btn" onclick="window.print()">Cetak Tanda Terima</button>
+            <a href="/anggota/{{.Data.Transaksi.AnggotaID}}" class="btn btn-light">Detail Anggota</a>
+            <a href="/simpanan" class="btn btn-light">Daftar Simpanan</a>
+        </span>
+    </div>
+
+    <div class="print-box form-wide">
+        <h3 style="margin-bottom:4px;">KOPERASI KARYAWAN SEJAHTERA</h3>
+        <p style="color:#8a94a6; margin-bottom:16px;">Tanda Terima Transaksi Simpanan</p>
+
+        {{if eq .Data.Transaksi.Status "BATAL"}}
+        <p class="alert alert-error"><strong>TRANSAKSI DIBATALKAN</strong> &mdash; Alasan: {{.Data.Transaksi.AlasanBatal}}</p>
+        {{end}}
+
+        <table class="table">
+            <tbody>
+                <tr><th style="width:200px;">Nomor Bukti</th><td><strong>{{.Data.Transaksi.NomorBukti}}</strong></td></tr>
+                <tr><th>Tanggal Transaksi</th><td>{{tanggal .Data.Transaksi.Tanggal}}</td></tr>
+                <tr><th>Anggota</th><td>{{.Data.Transaksi.NomorAnggota}} &mdash; {{.Data.Transaksi.NamaAnggota}} ({{.Data.Transaksi.Departemen}})</td></tr>
+                <tr><th>Jenis Transaksi</th><td>{{.Data.Transaksi.Arah}} &mdash; Simpanan {{.Data.Transaksi.Jenis}}{{if .Data.Transaksi.Periode}} ({{bulanIndo .Data.Transaksi.Periode}}){{end}}</td></tr>
+                <tr><th>Jumlah</th><td><strong>{{rupiah .Data.Transaksi.Jumlah}}</strong></td></tr>
+                <tr><th>Keterangan</th><td>{{if .Data.Transaksi.Keterangan}}{{.Data.Transaksi.Keterangan}}{{else}}-{{end}}</td></tr>
+                <tr><th>Status</th><td>{{.Data.Transaksi.Status}}</td></tr>
+            </tbody>
+        </table>
+
+        <h4>Saldo Simpanan Terkini</h4>
+        <table class="table">
+            <tbody>
+                <tr><td>Simpanan Pokok</td><td class="num">{{rupiah .Data.Pokok}}</td></tr>
+                <tr><td>Simpanan Wajib</td><td class="num">{{rupiah .Data.Wajib}}</td></tr>
+                <tr><td>Simpanan Sukarela</td><td class="num">{{rupiah .Data.Sukarela}}</td></tr>
+                <tr><th>Total Simpanan</th><th class="num">{{rupiah .Data.Total}}</th></tr>
+            </tbody>
+        </table>
+    </div>
+{{end}}
